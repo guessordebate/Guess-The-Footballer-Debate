@@ -1,206 +1,344 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Footballer Lounge — Guess & Debate</title>
+  <title>Guess the Footballer</title>
   <style>
     :root {
-      --bg: #0b132b;
-      --card: #1c2541;
-      --accent: #00d084;
-      --accent-hover: #00b371;
-      --danger: #ff4d6d;
-      --text: #f8f9fa;
-      --muted: #9aa5b1;
-      --me-bubble: #00a86b;
-      --opp-bubble: #2b3a67;
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-alt: #f2f2f7;
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --border: rgba(0, 0, 0, 0.1);
+      --text: #000000;
+      --muted: #6e6e73;
+      --primary-bg: #000000;
+      --primary-text: #ffffff;
+      --secondary-bg: #e5e5ea;
+      --secondary-text: #000000;
+      --me-bubble: #000000;
+      --me-text: #ffffff;
+      --opp-bubble: #e5e5ea;
+      --opp-text: #000000;
+      --danger: #ff3b30;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --surface-alt: #2c2c2e;
+      --header-bg: rgba(28, 28, 30, 0.85);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --primary-bg: #ffffff;
+      --primary-text: #000000;
+      --secondary-bg: #2c2c2e;
+      --secondary-text: #ffffff;
+      --me-bubble: #ffffff;
+      --me-text: #000000;
+      --opp-bubble: #2c2c2e;
+      --opp-text: #ffffff;
+      --danger: #ff453a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      background: radial-gradient(circle at top, #162447 0%, var(--bg) 100%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .app {
       width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 28px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 640px;
+      min-height: 650px;
       max-height: 92vh;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     header {
-      background: rgba(11, 19, 43, 0.85);
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
     }
 
-    header h1 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    header h1 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
     .badge {
-      background: rgba(0, 208, 132, 0.15);
-      color: var(--accent);
-      padding: 4px 10px;
+      background: var(--secondary-bg);
+      color: var(--text);
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+
+    .theme-toggle {
+      background: var(--secondary-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .screen { flex: 1; display: none; flex-direction: column; padding: 24px; overflow-y: auto; }
     .screen.active { display: flex; }
 
-    .center-box { margin: auto; text-align: center; width: 100%; max-width: 410px; }
-    .center-box h2 { font-size: 1.5rem; margin-bottom: 10px; }
-    .center-box p { color: var(--muted); font-size: 0.94rem; line-height: 1.5; margin-bottom: 20px; }
+    .center-box { margin: auto; text-align: center; width: 100%; max-width: 360px; }
+    .center-box h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 10px; }
+    .center-box p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 22px; }
 
     input[type="text"] {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(11,19,43,0.7);
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--text);
       font-size: 0.95rem;
       outline: none;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    input[type="text"]:focus { border-color: var(--accent); }
-
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input[type="text"]:focus { border-color: var(--text); }
+    input[type="text"]::placeholder { color: var(--muted); }
 
     button {
       cursor: pointer;
       border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
+      border-radius: 14px;
+      padding: 13px 18px;
       font-size: 0.94rem;
       font-weight: 600;
-      transition: 0.2s ease;
+      letter-spacing: -0.1px;
+      transition: opacity 0.18s ease, transform 0.12s ease, background 0.2s ease;
     }
+    button:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary { background: var(--accent); color: #062116; width: 100%; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-primary { background: var(--primary-bg); color: var(--primary-text); width: 100%; }
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-secondary { background: var(--secondary-bg); color: var(--secondary-text); }
+    .btn-secondary:hover { opacity: 0.86; }
+
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-danger:hover { opacity: 0.9; }
+
     .btn-row { display: flex; gap: 10px; margin-top: 10px; }
     .btn-row button { flex: 1; }
 
-    .choice-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .choice-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
     .choice-card {
       text-align: left;
-      background: rgba(11, 19, 43, 0.72);
-      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
       color: var(--text);
       padding: 16px;
-      border-radius: 12px;
+      border-radius: 16px;
     }
-    .choice-card:hover { border-color: var(--accent); }
-    .choice-card strong { display: block; font-size: 1rem; color: var(--accent); margin-bottom: 4px; }
-    .choice-card span { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 400; }
+    .choice-card:hover { border-color: var(--text); }
+    .choice-card strong { display: block; font-size: 0.98rem; color: var(--text); margin-bottom: 4px; }
+    .choice-card span { display: block; font-size: 0.83rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
 
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: rgba(11,19,43,0.55);
+      background: var(--surface-alt);
       padding: 10px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 0.78rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
       text-align: center;
     }
-    .stat strong { display: block; font-size: 0.95rem; color: var(--accent); margin-top: 2px; }
+    .stat strong { display: block; font-size: 0.98rem; color: var(--text); margin-top: 2px; font-weight: 700; }
 
     .secret-banner {
-      background: rgba(255, 193, 7, 0.12);
-      color: #ffd166;
-      padding: 8px 14px;
-      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      font-size: 0.8rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid var(--border);
     }
+    .secret-banner strong { color: var(--text); }
 
     .debate-bar {
-      background: rgba(0, 208, 132, 0.1);
-      color: #b8f7de;
+      background: var(--surface-alt);
+      color: var(--text);
       padding: 9px 14px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid var(--border);
     }
 
     #chatScreen, #debateScreen { padding: 0; }
-    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+    }
 
-    .msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 0.92rem; line-height: 1.4; word-wrap: break-word; }
-    .msg.me { align-self: flex-end; background: var(--me-bubble); color: #fff; border-bottom-right-radius: 4px; }
-    .msg.opp { align-self: flex-start; background: var(--opp-bubble); color: var(--text); border-bottom-left-radius: 4px; }
-    .msg.system { align-self: center; background: rgba(255,255,255,0.08); color: var(--muted); font-size: 0.8rem; text-align: center; max-width: 92%; }
-    .msg .meta { font-size: 0.7rem; opacity: 0.8; margin-bottom: 3px; display: block; font-weight: 600; }
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.38;
+      word-wrap: break-word;
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: var(--me-bubble);
+      color: var(--me-text);
+      border-bottom-right-radius: 5px;
+    }
+    .msg.opp {
+      align-self: flex-start;
+      background: var(--opp-bubble);
+      color: var(--opp-text);
+      border-bottom-left-radius: 5px;
+    }
+    .msg.system {
+      align-self: center;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      max-width: 90%;
+      border-radius: 12px;
+      padding: 7px 12px;
+    }
+    .msg .meta {
+      font-size: 0.66rem;
+      opacity: 0.65;
+      margin-bottom: 2px;
+      display: block;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
 
     .confirm-box {
-      background: rgba(0, 208, 132, 0.12);
-      border: 1px solid var(--accent);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
       margin: 0 14px 10px;
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: none;
     }
     .confirm-box.active { display: block; }
 
-    .chat-controls { padding: 10px 14px; background: rgba(11,19,43,0.85); border-top: 1px solid rgba(255,255,255,0.08); }
-    .mode-switch { display: flex; gap: 6px; margin-bottom: 8px; }
-    .mode-btn { flex: 1; padding: 7px 6px; font-size: 0.78rem; background: rgba(255,255,255,0.07); color: var(--muted); border-radius: 8px; }
-    .mode-btn.active { background: rgba(0,208,132,0.2); color: var(--accent); border: 1px solid rgba(0,208,132,0.4); }
+    .chat-controls {
+      padding: 10px 14px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 11px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 7px 6px;
+      font-size: 0.76rem;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
 
-    .input-row { display: flex; gap: 8px; }
-    .input-row input { margin-bottom: 0; flex: 1; padding: 10px 12px; }
-    .input-row button { padding: 10px 14px; white-space: nowrap; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .input-row input { margin-bottom: 0; flex: 1; padding: 11px 14px; border-radius: 999px; }
+    .input-row button { padding: 11px 16px; border-radius: 999px; white-space: nowrap; }
 
     .spinner {
-      width: 44px; height: 44px;
-      border: 4px solid rgba(255,255,255,0.12);
-      border-top-color: var(--accent);
+      width: 34px; height: 34px;
+      border: 3px solid var(--secondary-bg);
+      border-top-color: var(--text);
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      animation: spin 0.85s linear infinite;
       margin: 0 auto 18px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .result-icon { font-size: 3rem; margin-bottom: 10px; }
-    .won-text { color: var(--accent); }
-    .lost-text { color: var(--danger); }
+    .result-icon { font-size: 2.6rem; margin-bottom: 10px; }
+    .won-text { color: var(--text); }
+    .lost-text { color: var(--muted); }
   </style>
 </head>
 <body>
 
 <div class="app">
   <header>
-    <h1>⚽ Guess the Footballer</h1>
-    <span class="badge" id="statusBadge">Connecting...</span>
+    <h1>Guess the Footballer</h1>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">Dark</button>
+      <span class="badge" id="statusBadge">Connecting...</span>
+    </div>
   </header>
 
   <!-- 1. Home Screen -->
@@ -216,11 +354,11 @@
     </div>
   </section>
 
-  <!-- 1B. Mode Choice Screen (after Find Stranger) -->
+  <!-- 1B. Mode Choice Screen -->
   <section id="modeScreen" class="screen">
     <div class="center-box">
-      <h2>Choose What to Do</h2>
-      <p>Pick a mode to match with a stranger in that same room.</p>
+      <h2>Choose Mode</h2>
+      <p>Match with a stranger who picked the same room.</p>
       <div class="choice-stack">
         <button class="choice-card" onclick="findStranger('guess')">
           <strong>Guess the Footballer</strong>
@@ -241,32 +379,32 @@
       <div class="spinner"></div>
       <h2>Waiting for a Stranger...</h2>
       <p id="matchSub">Keep this page open until someone joins.</p>
-      <button class="btn-secondary" style="margin-top:10px;" onclick="cancelMatch()">Cancel</button>
+      <button class="btn-secondary" style="margin-top:10px; width:100%;" onclick="cancelMatch()">Cancel</button>
     </div>
   </section>
 
-  <!-- 3. Secret Footballer Setup (Guess Mode) -->
+  <!-- 3. Secret Footballer Setup -->
   <section id="setupScreen" class="screen">
     <div class="center-box">
-      <h2>Pick Your Secret Footballer</h2>
-      <p>You are connected with a real stranger! Neither of you can see the other's pick.</p>
+      <h2>Pick Secret Footballer</h2>
+      <p>You are connected with a stranger. Neither of you can see the other's pick.</p>
       <input type="text" id="secretInput" placeholder="e.g., Lionel Messi, Kylian Mbappé..." maxlength="40" />
       <button class="btn-primary" id="lockBtn" onclick="submitSecret()">Lock In Footballer</button>
-      <p id="setupStatus" style="margin-top:12px; font-size:0.85rem; color:var(--accent);"></p>
+      <p id="setupStatus" style="margin-top:12px; font-size:0.85rem; color:var(--muted);"></p>
     </div>
   </section>
 
   <!-- 4A. Live Chat Screen (Guess Mode) -->
   <section id="chatScreen" class="screen">
     <div class="stats-bar">
-      <div class="stat">Questions Left<strong id="qLeft">20</strong></div>
-      <div class="stat">Answers Left<strong id="aLeft">20</strong></div>
-      <div class="stat">Total Msg Left<strong id="tLeft">40</strong></div>
+      <div class="stat">Questions<strong id="qLeft">20</strong></div>
+      <div class="stat">Answers<strong id="aLeft">20</strong></div>
+      <div class="stat">Total Left<strong id="tLeft">40</strong></div>
     </div>
 
     <div class="secret-banner">
       <span>Your Secret: <strong id="mySecretDisplay">-</strong></span>
-      <span style="opacity:0.85;">Stranger: <strong>???</strong></span>
+      <span>Stranger: <strong>???</strong></span>
     </div>
 
     <div class="messages" id="messages"></div>
@@ -274,16 +412,16 @@
     <div class="confirm-box" id="confirmBox">
       <p id="confirmText" style="margin-bottom:8px;">Stranger guessed your footballer! Do you agree?</p>
       <div class="btn-row">
-        <button class="btn-primary" onclick="respondToGuess(true)">Yes, Agree &amp; End Game</button>
-        <button class="btn-danger" onclick="respondToGuess(false)">No, Wrong Guess</button>
+        <button class="btn-primary" onclick="respondToGuess(true)">Agree &amp; End</button>
+        <button class="btn-secondary" onclick="respondToGuess(false)">Wrong Guess</button>
       </div>
     </div>
 
     <div class="chat-controls">
       <div class="mode-switch">
-        <button class="mode-btn active" id="modeQ" onclick="setMode('Q')">Ask Question (20)</button>
-        <button class="mode-btn" id="modeA" onclick="setMode('A')">Give Answer (20)</button>
-        <button class="mode-btn" onclick="sendGuess()">Make Guess</button>
+        <button class="mode-btn active" id="modeQ" onclick="setMode('Q')">Question (20)</button>
+        <button class="mode-btn" id="modeA" onclick="setMode('A')">Answer (20)</button>
+        <button class="mode-btn" onclick="sendGuess()">Guess</button>
       </div>
       <div class="input-row">
         <input type="text" id="chatInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendMessage()" />
@@ -292,13 +430,13 @@
     </div>
   </section>
 
-  <!-- 4B. Free Debate Screen (No Rules, Unlimited Chat) -->
+  <!-- 4B. Free Debate Screen -->
   <section id="debateScreen" class="screen">
     <div class="debate-bar">
-      <span><strong>Open Debate</strong> — Footballers &amp; Clubs (No rules)</span>
+      <span><strong>Open Debate</strong></span>
       <div style="display:flex; gap:6px;">
-        <button class="btn-secondary" style="padding:5px 10px; font-size:0.75rem;" onclick="newDebateOpponent()">New Opponent</button>
-        <button class="btn-danger" style="padding:5px 10px; font-size:0.75rem;" onclick="leaveDebateToHome()">Leave</button>
+        <button class="btn-secondary" style="padding:5px 10px; font-size:0.74rem; border-radius:999px;" onclick="newDebateOpponent()">New</button>
+        <button class="btn-danger" style="padding:5px 10px; font-size:0.74rem; border-radius:999px;" onclick="leaveDebateToHome()">Leave</button>
       </div>
     </div>
 
@@ -306,17 +444,17 @@
 
     <div class="chat-controls">
       <div class="input-row">
-        <input type="text" id="debateInput" placeholder="Debate about any player, club, or match..." onkeypress="if(event.key==='Enter') sendDebateMessage()" />
+        <input type="text" id="debateInput" placeholder="Message..." onkeypress="if(event.key==='Enter') sendDebateMessage()" />
         <button class="btn-primary" style="width:auto;" onclick="sendDebateMessage()">Send</button>
       </div>
     </div>
   </section>
 
-  <!-- 5. End Game Screen (Guess Mode) -->
+  <!-- 5. End Game Screen -->
   <section id="resultScreen" class="screen">
     <div class="center-box">
       <div class="result-icon" id="resultIcon">🏆</div>
-      <h2 id="resultTitle" class="won-text">You Won!</h2>
+      <h2 id="resultTitle" class="won-text">You Won</h2>
       <p id="resultDesc"></p>
       <p style="font-size:0.88rem; margin-bottom:20px;">
         Your footballer: <strong id="revealMe">-</strong><br />
@@ -326,7 +464,7 @@
         <button class="btn-primary" id="rematchBtn" onclick="requestRematch()">Rematch</button>
         <button class="btn-secondary" onclick="findNewOpponent()">New Opponent</button>
       </div>
-      <p id="rematchStatus" style="margin-top:12px; font-size:0.85rem; color:var(--accent);"></p>
+      <p id="rematchStatus" style="margin-top:12px; font-size:0.85rem; color:var(--muted);"></p>
     </div>
   </section>
 </div>
@@ -337,6 +475,21 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <script>
+  // Theme (Light / Dark)
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('gtf_theme', theme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'light' ? 'dark' : 'light');
+  }
+
+  applyTheme(localStorage.getItem('gtf_theme') || 'light');
+
   const firebaseConfig = {
     apiKey: "AIzaSyCLGD8lTdt3VlfUF0y8uST-ROebbOIz6Vs",
     authDomain: "guess-the-footballer-a648f.firebaseapp.com",
@@ -349,7 +502,7 @@
 
   let db, myId = null;
   let roomId = null, roomRef = null, oppId = null, room = null;
-  let currentMatchMode = 'guess'; // 'guess' | 'debate'
+  let currentMatchMode = 'guess';
   let mySecret = "", mode = "Q";
   let qLeft = 20, aLeft = 20;
   let searching = false, searchNo = 0;
@@ -366,7 +519,7 @@
 
   function openModeChoice() {
     $('homeError').textContent = "";
-    showScreen('modeScreen', 'Choose Mode');
+    showScreen('modeScreen', 'Mode');
   }
 
   function fail(err) {
@@ -393,9 +546,6 @@
     } catch (err) { fail(err); }
   }
 
-  // =========================================================
-  // MATCHMAKING (separate waiting slot per mode)
-  // =========================================================
   function waitingPath(matchMode) {
     return `waiting_${matchMode}`;
   }
@@ -405,7 +555,7 @@
     currentMatchMode = matchMode;
     searching = true;
     const attempt = ++searchNo;
-    showScreen('matchScreen', matchMode === 'debate' ? 'Debate Queue' : 'Guess Queue');
+    showScreen('matchScreen', matchMode === 'debate' ? 'Debate' : 'Guess');
 
     try {
       const inviteRef = db.ref(`invites/${myId}`);
@@ -452,322 +602,4 @@
 
   function releaseSlot(matchMode = currentMatchMode) {
     const ref = db.ref(waitingPath(matchMode));
-    ref.onDisconnect().cancel();
-    ref.transaction(cur => (cur && cur.uid === myId) ? null : cur);
-  }
-
-  function cancelMatch() {
-    searching = false;
-    searchNo++;
-    db.ref(`invites/${myId}`).off();
-    releaseSlot(currentMatchMode);
-    showScreen('modeScreen', 'Choose Mode');
-  }
-
-  // =========================================================
-  // ROOM
-  // =========================================================
-  function resetSetup() {
-    mySecret = "";
-    $('setupStatus').textContent = "";
-    $('lockBtn').disabled = false;
-    $('secretInput').value = "";
-    $('chatInput').value = "";
-  }
-
-  function enterRoom(id, matchMode) {
-    searching = false;
-    currentMatchMode = matchMode;
-    roomId = id;
-    roomRef = db.ref(`rooms/${id}`);
-    room = null;
-    shownResult = "";
-    $('rematchBtn').disabled = false;
-
-    if (matchMode === 'debate') {
-      $('debateMessages').innerHTML = '';
-      $('debateInput').value = '';
-      showScreen('debateScreen', 'Debate Live');
-    } else {
-      resetSetup();
-      showScreen('setupScreen', 'Setup');
-    }
-
-    db.ref('.info/connected').on('value', s => {
-      if (s.val() !== true) return;
-      const leftRef = db.ref(`rooms/${id}/left/${myId}`);
-      leftRef.onDisconnect().set(true);
-      leftRef.set(false);
-    });
-
-    roomRef.on('value', onRoom, fail);
-  }
-
-  function onRoom(snap) {
-    const data = snap.val();
-    if (!data || !data.players) return;
-    room = data;
-    if (!oppId) oppId = Object.keys(data.players).find(x => x !== myId);
-    const oppLeft = !!(data.left && data.left[oppId]);
-
-    if (data.mode === 'debate') {
-      if (!isActive('debateScreen')) showScreen('debateScreen', 'Debate Live');
-      renderDebateMessages(data.messages || {});
-      if (oppLeft) {
-        $('debateInput').disabled = true;
-        $('debateInput').placeholder = "Stranger left the debate. Click New Opponent.";
-      } else {
-        $('debateInput').disabled = false;
-        $('debateInput').placeholder = "Debate about any player, club, or match...";
-      }
-      return;
-    }
-
-    if (data.status === 'setup') {
-      if (oppLeft) return showOpponentLeft();
-      if (isActive('resultScreen')) {
-        resetSetup();
-        showScreen('setupScreen', 'Rematch Setup');
-      }
-      const ready = data.ready || {};
-      if (ready[myId] && ready[oppId]) {
-        roomRef.child('status').transaction(s => s === 'setup' ? 'playing' : s);
-      }
-    }
-
-    if (data.status === 'playing') {
-      if (oppLeft) return showOpponentLeft();
-      if (!isActive('chatScreen')) startChatUI();
-      renderMessages(data.messages || {});
-      const guess = data.pendingGuess;
-      if (guess && guess.by !== myId) {
-        $('confirmText').textContent =
-          `Stranger guessed: "${guess.name}". Is this your footballer (${mySecret})?`;
-        $('confirmBox').classList.add('active');
-      } else {
-        $('confirmBox').classList.remove('active');
-      }
-    }
-
-    if (data.status === 'ended') {
-      const key = roomId + ":" + data.round;
-      if (shownResult !== key) {
-        shownResult = key;
-        showResult(data.winner === myId, data.endReason || "");
-      }
-      const r = data.rematch || {};
-      if (oppLeft) {
-        $('rematchBtn').disabled = true;
-        $('rematchStatus').textContent = "Stranger has left.";
-      } else {
-        $('rematchBtn').disabled = false;
-        if (r[myId] && r[oppId]) startRematch();
-      }
-    }
-  }
-
-  // =========================================================
-  // DEBATE MODE (FREE CHAT, NO RULES)
-  // =========================================================
-  function renderDebateMessages(messages) {
-    const box = $('debateMessages');
-    box.innerHTML = '';
-    addMessageTo(box, 'system', 'Open Debate started! Talk about footballers, clubs, transfers, or GOAT debates.', '');
-    Object.keys(messages).sort().forEach(k => {
-      const m = messages[k];
-      const who = m.sender === myId ? 'me' : (m.sender === 'system' ? 'system' : 'opp');
-      addMessageTo(box, who, m.text, m.label || '');
-    });
-  }
-
-  function sendDebateMessage() {
-    const input = $('debateInput');
-    const text = input.value.trim();
-    if (!text || !roomRef) return;
-    input.value = '';
-    roomRef.child('messages').push({ sender: myId, text, label: 'Debate' });
-  }
-
-  function newDebateOpponent() {
-    leaveRoom(roomId);
-    oppId = null;
-    findStranger('debate');
-  }
-
-  function leaveDebateToHome() {
-    leaveRoom(roomId);
-    oppId = null;
-    showScreen('homeScreen', 'Online');
-  }
-
-  // =========================================================
-  // GUESS MODE
-  // =========================================================
-  function startRematch() {
-    roomRef.transaction(d => {
-      if (!d || d.status !== 'ended') return d;
-      return { mode: 'guess', round: d.round + 1, status: 'setup', players: d.players };
-    });
-  }
-
-  async function submitSecret() {
-    const val = $('secretInput').value.trim();
-    if (!val) { alert("Enter a footballer's name!"); return; }
-    mySecret = val;
-    $('lockBtn').disabled = true;
-    $('setupStatus').textContent = "Locked in! Waiting for stranger...";
-    try {
-      await db.ref(`secrets/${roomId}/${myId}`).set(val);
-      await roomRef.child(`ready/${myId}`).set(true);
-    } catch (err) { fail(err); }
-  }
-
-  function startChatUI() {
-    $('mySecretDisplay').textContent = mySecret;
-    setMode('Q');
-    showScreen('chatScreen', 'Connected');
-  }
-
-  function renderMessages(messages) {
-    const box = $('messages');
-    box.innerHTML = '';
-    qLeft = 20;
-    aLeft = 20;
-    addMessageTo(box, 'system', 'Both players locked in! You each have 20 Questions + 20 Answers. Good luck!', '');
-    Object.keys(messages).sort().forEach(k => {
-      const m = messages[k];
-      if (m.sender === myId && m.label === 'Question') qLeft--;
-      if (m.sender === myId && m.label === 'Answer') aLeft--;
-      const who = m.sender === myId ? 'me' : (m.sender === 'system' ? 'system' : 'opp');
-      addMessageTo(box, who, m.text, m.label || '');
-    });
-    updateStats();
-  }
-
-  function updateStats() {
-    $('qLeft').textContent = qLeft;
-    $('aLeft').textContent = aLeft;
-    $('tLeft').textContent = qLeft + aLeft;
-    $('modeQ').textContent = `Ask Question (${qLeft})`;
-    $('modeA').textContent = `Give Answer (${aLeft})`;
-  }
-
-  function setMode(m) {
-    mode = m;
-    $('modeQ').classList.toggle('active', mode === 'Q');
-    $('modeA').classList.toggle('active', mode === 'A');
-    $('chatInput').placeholder = mode === 'Q' ? "Type your question..." : "Type your answer...";
-  }
-
-  function addMessageTo(box, sender, text, label) {
-    const div = document.createElement('div');
-    div.className = `msg ${sender}`;
-    if (label && sender !== 'system') {
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = label;
-      div.appendChild(meta);
-    }
-    const span = document.createElement('span');
-    span.textContent = text;
-    div.appendChild(span);
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function sendMessage() {
-    const input = $('chatInput');
-    const text = input.value.trim();
-    if (!text) return;
-    if (mode === 'Q' && qLeft <= 0) { alert("No questions left!"); return; }
-    if (mode === 'A' && aLeft <= 0) { alert("No answers left!"); return; }
-    input.value = '';
-    roomRef.child('messages').push({ sender: myId, text, label: mode === 'Q' ? 'Question' : 'Answer' });
-  }
-
-  async function sendGuess() {
-    const guess = prompt("Who is your opponent's footballer?");
-    if (!guess || !guess.trim()) return;
-    const clean = guess.trim();
-    const res = await roomRef.child('pendingGuess').transaction(cur => cur ? undefined : { by: myId, name: clean });
-    if (!res.committed) { alert("A guess is already waiting for a reply."); return; }
-    roomRef.child('messages').push({ sender: myId, text: `Final Guess: Is it ${clean}?`, label: 'GUESS' });
-  }
-
-  async function respondToGuess(agreed) {
-    const guess = room && room.pendingGuess;
-    if (!guess || guess.by === myId) return;
-    if (agreed) {
-      await roomRef.update({
-        status: 'ended',
-        winner: guess.by,
-        pendingGuess: null,
-        endReason: `Correct guess: ${guess.name}!`
-      });
-    } else {
-      await roomRef.child('pendingGuess').remove();
-      await roomRef.child('messages').push({
-        sender: 'system',
-        text: `Wrong guess (${guess.name})! Keep playing.`,
-        label: ''
-      });
-    }
-  }
-
-  // =========================================================
-  // RESULT, REMATCH & NEW OPPONENT
-  // =========================================================
-  async function showResult(didWin, reason) {
-    $('resultIcon').textContent = didWin ? '🏆' : '💔';
-    const title = $('resultTitle');
-    title.textContent = didWin ? 'You Won!' : 'You Lost';
-    title.className = didWin ? 'won-text' : 'lost-text';
-    $('resultDesc').textContent = reason;
-    $('revealMe').textContent = mySecret;
-    $('revealOpp').textContent = "...";
-    $('rematchStatus').textContent = "";
-    $('confirmBox').classList.remove('active');
-    showScreen('resultScreen', 'Game Over');
-    const snap = await db.ref(`secrets/${roomId}/${oppId}`).once('value');
-    $('revealOpp').textContent = snap.val() || "-";
-  }
-
-  function showOpponentLeft() {
-    $('resultIcon').textContent = '👋';
-    $('resultTitle').textContent = 'Stranger Left';
-    $('resultTitle').className = 'lost-text';
-    $('resultDesc').textContent = "The other player disconnected.";
-    $('revealMe').textContent = mySecret || "-";
-    $('revealOpp').textContent = "-";
-    $('rematchStatus').textContent = "";
-    $('rematchBtn').disabled = true;
-    $('confirmBox').classList.remove('active');
-    leaveRoom(roomId);
-    showScreen('resultScreen', 'Disconnected');
-  }
-
-  function requestRematch() {
-    $('rematchStatus').textContent = "Rematch requested! Waiting for stranger...";
-    roomRef.child(`rematch/${myId}`).set(true);
-  }
-
-  function leaveRoom(id) {
-    if (!id) return;
-    db.ref('.info/connected').off();
-    db.ref(`rooms/${id}`).off();
-    const leftRef = db.ref(`rooms/${id}/left/${myId}`);
-    leftRef.onDisconnect().cancel();
-    leftRef.set(true);
-    if (id === roomId) { roomId = null; roomRef = null; room = null; }
-  }
-
-  function findNewOpponent() {
-    leaveRoom(roomId);
-    oppId = null;
-    findStranger('guess');
-  }
-
-  init();
-</script>
-</body>
-</html>
+    ref.onDisconnect().canc
