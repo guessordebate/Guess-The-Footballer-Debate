@@ -529,7 +529,7 @@
     $('homeError').textContent = "Connection problem: " + err.message;
   }
 
-  async function init() {
+    async function init() {
     if (firebaseConfig.apiKey.startsWith("PASTE_")) {
       $('statusBadge').textContent = 'Setup needed';
       $('homeError').textContent = "Add your Firebase config in this file first.";
@@ -539,11 +539,20 @@
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
       await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
-      const cred = await firebase.auth().signInAnonymously();
+      const cred = await Promise.race([
+        firebase.auth().signInAnonymously(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Auth timeout (check browser shields/network)")), 8000)
+        )
+      ]);
       myId = cred.user.uid;
       $('findBtn').disabled = false;
       $('statusBadge').textContent = 'Online';
-    } catch (err) { fail(err); }
+    } catch (err) {
+      fail(err);
+    }
+  }
+
   }
 
   function waitingPath(matchMode) {
