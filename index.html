@@ -6,211 +6,276 @@
   <title>Guess the Footballer</title>
   <style>
     :root {
-      --bg: #f2f2f7;
+      --bg: #eef2f7;
       --surface: #ffffff;
-      --surface-alt: #f2f2f7;
-      --header-bg: rgba(255, 255, 255, 0.85);
-      --border: rgba(0, 0, 0, 0.1);
-      --text: #000000;
-      --muted: #6e6e73;
-      --primary-bg: #000000;
+      --surface-alt: #f0f2f5;
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #050505;
+      --muted: #65676b;
+      --accent: #0084ff;
+      --accent-grad: linear-gradient(135deg, #0099ff 0%, #006aff 100%);
       --primary-text: #ffffff;
-      --secondary-bg: #e5e5ea;
-      --secondary-text: #000000;
-      --me-bubble: #000000;
+      --secondary-bg: #e4e6eb;
+      --secondary-text: #050505;
+      --me-bubble: linear-gradient(135deg, #0099ff 0%, #006aff 100%);
       --me-text: #ffffff;
-      --opp-bubble: #e5e5ea;
-      --opp-text: #000000;
-      --danger: #ff3b30;
+      --opp-bubble: #e4e6eb;
+      --opp-text: #050505;
+      --danger: #e41e3f;
+      --online: #31a24c;
+      --shadow: 0 20px 55px rgba(15, 23, 42, 0.14);
     }
 
     [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #1c1c1e;
-      --surface-alt: #2c2c2e;
-      --header-bg: rgba(28, 28, 30, 0.85);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #ffffff;
-      --muted: #8e8e93;
-      --primary-bg: #ffffff;
-      --primary-text: #000000;
-      --secondary-bg: #2c2c2e;
-      --secondary-text: #ffffff;
-      --me-bubble: #ffffff;
-      --me-text: #000000;
-      --opp-bubble: #2c2c2e;
-      --opp-text: #ffffff;
-      --danger: #ff453a;
+      --bg: #0b0d10;
+      --surface: #18191a;
+      --surface-alt: #242526;
+      --header-bg: rgba(24, 25, 26, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #e4e6eb;
+      --muted: #b0b3b8;
+      --accent: #2e89ff;
+      --accent-grad: linear-gradient(135deg, #2e89ff 0%, #0062e6 100%);
+      --primary-text: #ffffff;
+      --secondary-bg: #3a3b3c;
+      --secondary-text: #e4e6eb;
+      --me-bubble: linear-gradient(135deg, #2e89ff 0%, #0062e6 100%);
+      --me-text: #ffffff;
+      --opp-bubble: #303031;
+      --opp-text: #e4e6eb;
+      --danger: #ff4d6d;
+      --online: #31a24c;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 132, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(0, 198, 255, 0.12), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      transition: background 0.25s ease, color 0.25s ease;
+      padding: 14px;
+      transition: background 0.28s ease, color 0.22s ease;
     }
 
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 470px;
       background: var(--surface);
-      border-radius: 28px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 650px;
-      max-height: 92vh;
+      height: min(740px, 94vh);
       border: 1px solid var(--border);
-      transition: background 0.25s ease, border-color 0.25s ease;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     header {
       background: var(--header-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
       gap: 10px;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 132, 255, 0.28);
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--online);
+      border: 2px solid var(--surface);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     header h1 {
-      font-size: 1.02rem;
-      font-weight: 600;
+      font-size: 0.98rem;
+      font-weight: 700;
       letter-spacing: -0.2px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-status {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      background: var(--secondary-bg);
-      color: var(--text);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.1px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .theme-toggle {
-      background: var(--secondary-bg);
+      background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 22px;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .screen.active {
+      display: flex;
+      animation: screenIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .screen { flex: 1; display: none; flex-direction: column; padding: 24px; overflow-y: auto; }
-    .screen.active { display: flex; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-    .center-box { margin: auto; text-align: center; width: 100%; max-width: 360px; }
-    .center-box h2 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 10px; }
-    .center-box p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 22px; }
+    .center-box { margin: auto; text-align: center; width: 100%; max-width: 365px; }
+    .center-box h2 { font-size: 1.48rem; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 8px; }
+    .center-box p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; }
 
     input[type="text"] {
       width: 100%;
-      padding: 13px 15px;
-      border-radius: 14px;
+      padding: 12px 15px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
       margin-bottom: 12px;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input[type="text"]:focus { border-color: var(--text); }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.16);
+    }
     input[type="text"]::placeholder { color: var(--muted); }
 
     button {
       cursor: pointer;
       border: none;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 0.94rem;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
       font-weight: 600;
-      letter-spacing: -0.1px;
-      transition: opacity 0.18s ease, transform 0.12s ease, background 0.2s ease;
+      transition: transform 0.14s ease, opacity 0.18s ease, box-shadow 0.2s ease;
     }
-    button:active { transform: scale(0.985); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:active { transform: scale(0.965); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    .btn-primary { background: var(--primary-bg); color: var(--primary-text); width: 100%; }
-    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary {
+      background: var(--accent-grad);
+      color: var(--primary-text);
+      width: 100%;
+      box-shadow: 0 6px 18px rgba(0, 132, 255, 0.26);
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.95; transform: translateY(-1px); }
 
     .btn-secondary { background: var(--secondary-bg); color: var(--secondary-text); }
-    .btn-secondary:hover { opacity: 0.86; }
+    .btn-secondary:hover:not(:disabled) { opacity: 0.9; }
 
     .btn-danger { background: var(--danger); color: #ffffff; }
-    .btn-danger:hover { opacity: 0.9; }
 
     .btn-row { display: flex; gap: 10px; margin-top: 10px; }
     .btn-row button { flex: 1; }
 
-    .choice-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .choice-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
     .choice-card {
       text-align: left;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 16px;
-      border-radius: 16px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .choice-card:hover { border-color: var(--text); }
-    .choice-card strong { display: block; font-size: 0.98rem; color: var(--text); margin-bottom: 4px; }
-    .choice-card span { display: block; font-size: 0.83rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+    .choice-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 132, 255, 0.1);
+    }
+    .choice-card strong { display: block; font-size: 0.98rem; margin-bottom: 3px; }
+    .choice-card span { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
 
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       background: var(--surface-alt);
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-align: center;
     }
-    .stat strong { display: block; font-size: 0.98rem; color: var(--text); margin-top: 2px; font-weight: 700; }
+    .stat strong { display: block; font-size: 0.96rem; color: var(--text); margin-top: 1px; font-weight: 700; }
 
-    .secret-banner {
+    .secret-banner, .debate-bar {
       background: var(--surface);
       color: var(--muted);
-      padding: 9px 14px;
-      font-size: 0.8rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .secret-banner strong { color: var(--text); }
-
-    .debate-bar {
-      background: var(--surface-alt);
-      color: var(--text);
       padding: 9px 14px;
       font-size: 0.8rem;
       display: flex;
@@ -219,82 +284,121 @@
       gap: 8px;
       border-bottom: 1px solid var(--border);
     }
+    .secret-banner strong, .debate-bar strong { color: var(--text); }
 
-    #chatScreen, #debateScreen { padding: 0; }
+    #chatScreen, #debateScreen { padding: 0; position: relative; }
+
     .messages {
       flex: 1;
       padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       background: var(--surface);
+      scroll-behavior: smooth;
     }
 
     .msg {
-      max-width: 82%;
+      max-width: 80%;
       padding: 10px 14px;
-      border-radius: 18px;
+      border-radius: 20px;
       font-size: 0.92rem;
       line-height: 1.38;
       word-wrap: break-word;
+      animation: bubblePop 0.22s cubic-bezier(0.2, 0.95, 0.3, 1.1) both;
     }
+
+    @keyframes bubblePop {
+      from { opacity: 0; transform: translateY(8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .msg.me {
       align-self: flex-end;
       background: var(--me-bubble);
       color: var(--me-text);
-      border-bottom-right-radius: 5px;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 132, 255, 0.2);
     }
     .msg.opp {
       align-self: flex-start;
       background: var(--opp-bubble);
       color: var(--opp-text);
-      border-bottom-left-radius: 5px;
+      border-bottom-left-radius: 6px;
     }
     .msg.system {
       align-self: center;
       background: var(--surface-alt);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-align: center;
       max-width: 90%;
-      border-radius: 12px;
-      padding: 7px 12px;
+      border-radius: 999px;
+      padding: 6px 13px;
     }
     .msg .meta {
-      font-size: 0.66rem;
-      opacity: 0.65;
+      font-size: 0.64rem;
+      opacity: 0.72;
       margin-bottom: 2px;
       display: block;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.35px;
     }
 
-    .confirm-box {
+    .typing-pill {
+      align-self: flex-start;
+      background: var(--opp-bubble);
+      padding: 10px 14px;
+      border-radius: 18px;
+      border-bottom-left-radius: 6px;
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      margin: 0 14px 8px;
+    }
+    .typing-pill span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+    .typing-pill span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-pill span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .confirm-box, .guess-drawer {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      margin: 0 14px 10px;
-      padding: 12px;
-      border-radius: 14px;
-      text-align: center;
+      margin: 0 12px 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
       font-size: 0.86rem;
       display: none;
+      animation: bubblePop 0.2s ease both;
     }
-    .confirm-box.active { display: block; }
+    .confirm-box.active, .guess-drawer.active { display: block; }
+    .confirm-box { text-align: center; }
 
     .chat-controls {
-      padding: 10px 14px 14px;
-      background: var(--surface);
+      padding: 10px 12px 14px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
     }
+
     .mode-switch {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 8px;
       background: var(--surface-alt);
       padding: 3px;
-      border-radius: 11px;
+      border-radius: 13px;
     }
     .mode-btn {
       flex: 1;
@@ -302,31 +406,39 @@
       font-size: 0.76rem;
       background: transparent;
       color: var(--muted);
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: 600;
     }
     .mode-btn.active {
       background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
     .input-row { display: flex; gap: 8px; align-items: center; }
-    .input-row input { margin-bottom: 0; flex: 1; padding: 11px 14px; border-radius: 999px; }
-    .input-row button { padding: 11px 16px; border-radius: 999px; white-space: nowrap; }
+    .input-row input { margin-bottom: 0; flex: 1; padding: 11px 15px; border-radius: 999px; }
+    .send-btn {
+      width: auto;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 132, 255, 0.28);
+    }
 
     .spinner {
-      width: 34px; height: 34px;
+      width: 38px;
+      height: 38px;
       border: 3px solid var(--secondary-bg);
-      border-top-color: var(--text);
+      border-top-color: var(--accent);
       border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-      margin: 0 auto 18px;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .result-icon { font-size: 2.6rem; margin-bottom: 10px; }
-    .won-text { color: var(--text); }
+    .result-icon { font-size: 2.8rem; margin-bottom: 8px; animation: bubblePop 0.35s ease; }
+    .won-text { color: var(--accent); }
     .lost-text { color: var(--muted); }
   </style>
 </head>
@@ -334,39 +446,44 @@
 
 <div class="app">
   <header>
-    <h1>Guess the Footballer</h1>
+    <div class="brand">
+      <div class="avatar">⚽</div>
+      <div class="brand-meta">
+        <h1>Football Duel</h1>
+        <span class="sub-status" id="statusBadge">Connecting...</span>
+      </div>
+    </div>
     <div class="header-right">
       <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">Dark</button>
-      <span class="badge" id="statusBadge">Connecting...</span>
     </div>
   </header>
 
   <!-- 1. Home Screen -->
   <section id="homeScreen" class="screen active">
     <div class="center-box">
-      <h2>Two Strangers Football Duel</h2>
+      <h2>Stranger Football Chat</h2>
       <p>
-        Find a stranger online, then choose whether to play <strong>Guess the Footballer</strong>
-        or have an open <strong>Debate</strong> about footballers and clubs.
+        Match with a stranger in Messenger-style rooms — play <strong>Guess the Footballer</strong>
+        or jump into an open <strong>Club Debate</strong>.
       </p>
       <button class="btn-primary" id="findBtn" onclick="openModeChoice()" disabled>Find Stranger</button>
-      <p id="homeError" style="margin-top:12px; color:var(--danger);"></p>
+      <p id="homeError" style="margin-top:12px; color:var(--danger); font-size:0.84rem;"></p>
     </div>
   </section>
 
   <!-- 1B. Mode Choice Screen -->
   <section id="modeScreen" class="screen">
     <div class="center-box">
-      <h2>Choose Mode</h2>
-      <p>Match with a stranger who picked the same room.</p>
+      <h2>Choose Room</h2>
+      <p>Pick the mode you want to queue for.</p>
       <div class="choice-stack">
         <button class="choice-card" onclick="findStranger('guess')">
           <strong>Guess the Footballer</strong>
-          <span>Secret footballer, 40 messages (20 questions + 20 answers), guess &amp; agree to win.</span>
+          <span>Secret pick, 20 questions + 20 answers, inline guess &amp; confirmation.</span>
         </button>
         <button class="choice-card" onclick="findStranger('debate')">
           <strong>Debate about Footballers / Club</strong>
-          <span>No game rules, no limits — chat freely like two strangers for as long as you want.</span>
+          <span>Unlimited Messenger-style chat with no game rules.</span>
         </button>
       </div>
       <button class="btn-secondary" style="width:100%; margin-top:14px;" onclick="showScreen('homeScreen', 'Online')">Back</button>
@@ -377,20 +494,20 @@
   <section id="matchScreen" class="screen">
     <div class="center-box">
       <div class="spinner"></div>
-      <h2>Waiting for a Stranger...</h2>
-      <p id="matchSub">Keep this page open until someone joins.</p>
-      <button class="btn-secondary" style="margin-top:10px; width:100%;" onclick="cancelMatch()">Cancel</button>
+      <h2>Finding a Stranger...</h2>
+      <p id="matchSub">Keep this window open while we match your room.</p>
+      <button class="btn-secondary" style="margin-top:8px; width:100%;" onclick="cancelMatch()">Cancel</button>
     </div>
   </section>
 
   <!-- 3. Secret Footballer Setup -->
   <section id="setupScreen" class="screen">
     <div class="center-box">
-      <h2>Pick Secret Footballer</h2>
-      <p>You are connected with a stranger. Neither of you can see the other's pick.</p>
-      <input type="text" id="secretInput" placeholder="e.g., Lionel Messi, Kylian Mbappé..." maxlength="40" />
+      <h2>Lock Secret Footballer</h2>
+      <p>Your pick stays hidden until the match ends.</p>
+      <input type="text" id="secretInput" placeholder="e.g., Lionel Messi, Pedri..." maxlength="40" />
       <button class="btn-primary" id="lockBtn" onclick="submitSecret()">Lock In Footballer</button>
-      <p id="setupStatus" style="margin-top:12px; font-size:0.85rem; color:var(--muted);"></p>
+      <p id="setupStatus" style="margin-top:12px; font-size:0.84rem; color:var(--muted);"></p>
     </div>
   </section>
 
@@ -403,17 +520,30 @@
     </div>
 
     <div class="secret-banner">
-      <span>Your Secret: <strong id="mySecretDisplay">-</strong></span>
-      <span>Stranger: <strong>???</strong></span>
+      <span>Secret: <strong id="mySecretDisplay">-</strong></span>
+      <span>Opponent: <strong>Hidden</strong></span>
     </div>
 
     <div class="messages" id="messages"></div>
 
+    <div class="typing-pill" id="guessTyping" style="display:none;">
+      <span></span><span></span><span></span>
+    </div>
+
     <div class="confirm-box" id="confirmBox">
-      <p id="confirmText" style="margin-bottom:8px;">Stranger guessed your footballer! Do you agree?</p>
+      <p id="confirmText" style="margin-bottom:8px;">Stranger guessed your footballer!</p>
       <div class="btn-row">
         <button class="btn-primary" onclick="respondToGuess(true)">Agree &amp; End</button>
         <button class="btn-secondary" onclick="respondToGuess(false)">Wrong Guess</button>
+      </div>
+    </div>
+
+    <div class="guess-drawer" id="guessDrawer">
+      <p style="margin-bottom:8px; font-weight:600;">Submit your guess</p>
+      <div class="input-row">
+        <input type="text" id="guessInput" placeholder="Footballer name..." maxlength="40" onkeypress="if(event.key==='Enter') submitGuess()" />
+        <button class="send-btn" onclick="submitGuess()">Guess</button>
+        <button class="btn-secondary" style="padding:10px 12px; border-radius:999px;" onclick="toggleGuessDrawer(false)">✕</button>
       </div>
     </div>
 
@@ -421,11 +551,11 @@
       <div class="mode-switch">
         <button class="mode-btn active" id="modeQ" onclick="setMode('Q')">Question (20)</button>
         <button class="mode-btn" id="modeA" onclick="setMode('A')">Answer (20)</button>
-        <button class="mode-btn" onclick="sendGuess()">Guess</button>
+        <button class="mode-btn" onclick="toggleGuessDrawer(true)">Guess</button>
       </div>
       <div class="input-row">
         <input type="text" id="chatInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendMessage()" />
-        <button class="btn-primary" style="width:auto;" onclick="sendMessage()">Send</button>
+        <button class="send-btn" onclick="sendMessage()">Send</button>
       </div>
     </div>
   </section>
@@ -433,19 +563,23 @@
   <!-- 4B. Free Debate Screen -->
   <section id="debateScreen" class="screen">
     <div class="debate-bar">
-      <span><strong>Open Debate</strong></span>
+      <span><strong>Open Club Debate</strong></span>
       <div style="display:flex; gap:6px;">
-        <button class="btn-secondary" style="padding:5px 10px; font-size:0.74rem; border-radius:999px;" onclick="newDebateOpponent()">New</button>
-        <button class="btn-danger" style="padding:5px 10px; font-size:0.74rem; border-radius:999px;" onclick="leaveDebateToHome()">Leave</button>
+        <button class="btn-secondary" style="padding:5px 11px; font-size:0.74rem; border-radius:999px;" onclick="newDebateOpponent()">New</button>
+        <button class="btn-danger" style="padding:5px 11px; font-size:0.74rem; border-radius:999px;" onclick="leaveDebateToHome()">Leave</button>
       </div>
     </div>
 
     <div class="messages" id="debateMessages"></div>
 
+    <div class="typing-pill" id="debateTyping" style="display:none;">
+      <span></span><span></span><span></span>
+    </div>
+
     <div class="chat-controls">
       <div class="input-row">
-        <input type="text" id="debateInput" placeholder="Message..." onkeypress="if(event.key==='Enter') sendDebateMessage()" />
-        <button class="btn-primary" style="width:auto;" onclick="sendDebateMessage()">Send</button>
+        <input type="text" id="debateInput" placeholder="Aa" onkeypress="if(event.key==='Enter') sendDebateMessage()" />
+        <button class="send-btn" onclick="sendDebateMessage()">Send</button>
       </div>
     </div>
   </section>
@@ -456,7 +590,7 @@
       <div class="result-icon" id="resultIcon">🏆</div>
       <h2 id="resultTitle" class="won-text">You Won</h2>
       <p id="resultDesc"></p>
-      <p style="font-size:0.88rem; margin-bottom:20px;">
+      <p style="font-size:0.88rem; margin-bottom:20px; line-height:1.6;">
         Your footballer: <strong id="revealMe">-</strong><br />
         Stranger's footballer: <strong id="revealOpp">-</strong>
       </p>
@@ -464,7 +598,7 @@
         <button class="btn-primary" id="rematchBtn" onclick="requestRematch()">Rematch</button>
         <button class="btn-secondary" onclick="findNewOpponent()">New Opponent</button>
       </div>
-      <p id="rematchStatus" style="margin-top:12px; font-size:0.85rem; color:var(--muted);"></p>
+      <p id="rematchStatus" style="margin-top:12px; font-size:0.84rem; color:var(--muted);"></p>
     </div>
   </section>
 </div>
@@ -490,434 +624,4 @@
   applyTheme(localStorage.getItem('gtf_theme') || 'light');
 
   const firebaseConfig = {
-    apiKey: "AIzaSyCLGD8lTdt3VlfUF0y8uST-ROebbOIz6Vs",
-    authDomain: "guess-the-footballer-a648f.firebaseapp.com",
-    databaseURL: "https://guess-the-footballer-a648f-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "guess-the-footballer-a648f",
-    storageBucket: "guess-the-footballer-a648f.firebasestorage.app",
-    messagingSenderId: "720708703581",
-    appId: "1:720708703581:web:ccd817e7e55bd29c5344b4"
-  };
-
-  let db, myId = null;
-  let roomId = null, roomRef = null, oppId = null, room = null;
-  let currentMatchMode = 'guess';
-  let mySecret = "", mode = "Q";
-  let qLeft = 20, aLeft = 20;
-  let searching = false, searchNo = 0;
-  let shownResult = "";
-  let seenMsgKeys = new Set();
-  let pendingGuessKey = null;
-
-  const $ = id => document.getElementById(id);
-
-  function showScreen(id, badge) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    $(id).classList.add('active');
-    if (badge) $('statusBadge').textContent = badge;
-  }
-
-  function openModeChoice() {
-    $('homeError').textContent = "";
-    showScreen('modeScreen', 'Mode');
-  }
-
-  function fail(err) {
-    console.error(err);
-    searching = false;
-    showScreen('homeScreen', 'Error');
-    $('homeError').textContent = "Connection problem: " + (err && err.message ? err.message : String(err));
-  }
-
-  async function init() {
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      db = firebase.database();
-      $('statusBadge').textContent = 'Auth...';
-      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
-      const cred = await Promise.race([
-        firebase.auth().signInAnonymously(),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Auth timeout (check browser shields/network)")), 8000)
-        )
-      ]);
-      myId = cred.user.uid;
-      $('findBtn').disabled = false;
-      $('statusBadge').textContent = 'Online';
-    } catch (err) {
-      fail(err);
-    }
-  }
-
-  function waitingPath(matchMode) {
-    return `waiting_${matchMode}`;
-  }
-
-  function releaseSlot(matchMode = currentMatchMode) {
-    if (!db || !myId) return;
-    const ref = db.ref(waitingPath(matchMode));
-    ref.onDisconnect().cancel();
-    ref.transaction(cur => (cur && cur.uid === myId ? null : cur)).catch(() => {});
-  }
-
-  function leaveRoom(id = roomId) {
-    if (roomRef) {
-      roomRef.off();
-      roomRef = null;
-    }
-    if (db && myId) {
-      db.ref(`invites/${myId}`).off();
-    }
-    roomId = null;
-    oppId = null;
-    room = null;
-    mySecret = "";
-    mode = "Q";
-    qLeft = 20;
-    aLeft = 20;
-    shownResult = "";
-    pendingGuessKey = null;
-    seenMsgKeys.clear();
-    if (id && db) {
-      db.ref(`rooms/${id}/players/${myId}`).remove().catch(() => {});
-    }
-  }
-
-  function cancelMatch() {
-    searchNo++;
-    searching = false;
-    releaseSlot(currentMatchMode);
-    leaveRoom();
-    showScreen('homeScreen', 'Online');
-  }
-
-  async function findStranger(matchMode) {
-    if (searching || !myId) return;
-    leaveRoom();
-    currentMatchMode = matchMode;
-    searching = true;
-    const attempt = ++searchNo;
-    $('matchSub').textContent = matchMode === 'debate'
-      ? 'Looking for someone to debate football...'
-      : 'Looking for someone to play Guess the Footballer...';
-    showScreen('matchScreen', matchMode === 'debate' ? 'Debate' : 'Guess');
-
-    try {
-      const inviteRef = db.ref(`invites/${myId}`);
-      const waitingRef = db.ref(waitingPath(matchMode));
-      await inviteRef.remove();
-      if (attempt !== searchNo) return;
-
-      let partner = null;
-      const res = await waitingRef.transaction(cur => {
-        partner = null;
-        if (cur && cur.uid !== myId) {
-          partner = cur.uid;
-          return null;
-        }
-        return { uid: myId };
-      }, undefined, false);
-      if (!res.committed) throw new Error("Matchmaking failed, try again.");
-
-      if (partner) {
-        if (attempt !== searchNo) return;
-        const id = db.ref('rooms').push().key;
-        const initialRoom = matchMode === 'debate'
-          ? { mode: 'debate', status: 'debating', players: { [myId]: true, [partner]: true } }
-          : { mode: 'guess', round: 1, status: 'setup', players: { [myId]: true, [partner]: true } };
-
-        await db.ref(`rooms/${id}`).set(initialRoom);
-        await db.ref(`invites/${partner}`).set({ roomId: id, from: myId, mode: matchMode });
-        if (attempt !== searchNo) return leaveRoom(id);
-        oppId = partner;
-        enterRoom(id, matchMode);
-        return;
-      }
-
-      if (attempt !== searchNo) return releaseSlot(matchMode);
-      waitingRef.onDisconnect().remove();
-      inviteRef.on('value', snap => {
-        const inv = snap.val();
-        if (!inv || attempt !== searchNo) return;
-        inviteRef.off();
-        inviteRef.remove();
-        waitingRef.onDisconnect().cancel();
-        oppId = inv.from;
-        enterRoom(inv.roomId, inv.mode || matchMode);
-      }, fail);
-    } catch (err) {
-      fail(err);
-    }
-  }
-
-  function enterRoom(id, matchMode) {
-    searching = false;
-    roomId = id;
-    currentMatchMode = matchMode;
-    seenMsgKeys.clear();
-    pendingGuessKey = null;
-    shownResult = "";
-
-    if (matchMode === 'debate') {
-      $('debateMessages').innerHTML = '';
-      showScreen('debateScreen', 'Debate');
-    } else {
-      $('secretInput').value = '';
-      $('lockBtn').disabled = false;
-      $('setupStatus').textContent = '';
-      $('messages').innerHTML = '';
-      $('confirmBox').classList.remove('active');
-      setMode('Q');
-      showScreen('setupScreen', 'Setup');
-    }
-
-    roomRef = db.ref(`rooms/${id}`);
-    roomRef.on('value', snap => {
-      const data = snap.val();
-      if (!data) return;
-      room = data;
-
-      if (room.mode === 'debate') {
-        renderDebateMessages(room.messages || {});
-        return;
-      }
-
-      if (room.status === 'setup') {
-        const mySecretDone = room.secretsReady && room.secretsReady[myId];
-        if (mySecretDone) {
-          $('lockBtn').disabled = true;
-          $('setupStatus').textContent = 'Waiting for stranger to lock in...';
-        }
-        return;
-      }
-
-      if (room.status === 'playing') {
-        if (document.getElementById('chatScreen').classList.contains('active') === false) {
-          showScreen('chatScreen', 'Live');
-        }
-        $('mySecretDisplay').textContent = mySecret || '-';
-        renderGuessState(room);
-        return;
-      }
-
-      if (room.status === 'ended' && room.result && !shownResult) {
-        shownResult = room.result.winnerUid || 'draw';
-        showResultScreen(room.result);
-      }
-    }, fail);
-  }
-
-  async function submitSecret() {
-    const val = $('secretInput').value.trim();
-    if (!val || !roomId || !myId) return;
-    mySecret = val;
-    $('lockBtn').disabled = true;
-    $('setupStatus').textContent = 'Saving secret...';
-
-    try {
-      await db.ref(`secrets/${roomId}/${myId}`).set(val);
-      await db.ref(`rooms/${roomId}/secretsReady/${myId}`).set(true);
-
-      const snap = await db.ref(`rooms/${roomId}`).once('value');
-      const cur = snap.val() || {};
-      const players = Object.keys(cur.players || {});
-      const ready = Object.keys(cur.secretsReady || {});
-      if (players.length >= 2 && players.every(p => ready.includes(p))) {
-        await db.ref(`rooms/${roomId}`).update({
-          status: 'playing',
-          qCount: 0,
-          aCount: 0
-        });
-      }
-    } catch (err) {
-      $('lockBtn').disabled = false;
-      fail(err);
-    }
-  }
-
-  function setMode(nextMode) {
-    mode = nextMode;
-    $('modeQ').classList.toggle('active', mode === 'Q');
-    $('modeA').classList.toggle('active', mode === 'A');
-    $('chatInput').placeholder = mode === 'Q' ? 'Type your question...' : 'Type your answer...';
-  }
-
-  function renderGuessState(r) {
-    const qUsed = r.qCount || 0;
-    const aUsed = r.aCount || 0;
-    qLeft = Math.max(0, 20 - qUsed);
-    aLeft = Math.max(0, 20 - aUsed);
-    $('qLeft').textContent = qLeft;
-    $('aLeft').textContent = aLeft;
-    $('tLeft').textContent = qLeft + aLeft;
-    $('modeQ').textContent = `Question (${qLeft})`;
-    $('modeA').textContent = `Answer (${aLeft})`;
-
-    const msgs = r.messages || {};
-    const box = $('messages');
-    Object.entries(msgs).forEach(([key, m]) => {
-      if (seenMsgKeys.has(key)) return;
-      seenMsgKeys.add(key);
-
-      const div = document.createElement('div');
-      if (m.type === 'system') {
-        div.className = 'msg system';
-        div.textContent = m.text;
-      } else {
-        const isMe = m.sender === myId;
-        div.className = `msg ${isMe ? 'me' : 'opp'}`;
-        div.innerHTML = `<span class="meta">${isMe ? 'You' : 'Stranger'} · ${m.tag || 'MSG'}</span>${escapeHtml(m.text)}`;
-      }
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    });
-
-    if (r.pendingGuess && r.pendingGuess.guesserUid !== myId && !r.pendingGuess.resolved) {
-      pendingGuessKey = r.pendingGuess.id || 'pending';
-      $('confirmText').textContent = `Stranger guessed "${r.pendingGuess.guess}". Do you agree?`;
-      $('confirmBox').classList.add('active');
-    } else {
-      $('confirmBox').classList.remove('active');
-    }
-  }
-
-  async function sendMessage() {
-    const text = $('chatInput').value.trim();
-    if (!text || !roomId || !myId) return;
-    if (mode === 'Q' && qLeft <= 0) return;
-    if (mode === 'A' && aLeft <= 0) return;
-
-    $('chatInput').value = '';
-    const msgRef = db.ref(`rooms/${roomId}/messages`).push();
-    await msgRef.set({
-      sender: myId,
-      tag: mode === 'Q' ? 'Question' : 'Answer',
-      text
-    });
-
-    if (mode === 'Q') {
-      await db.ref(`rooms/${roomId}/qCount`).transaction(n => (n || 0) + 1);
-    } else {
-      await db.ref(`rooms/${roomId}/aCount`).transaction(n => (n || 0) + 1);
-    }
-  }
-
-  async function sendGuess() {
-    const guess = prompt("Who do you guess the stranger's footballer is?");
-    if (!guess || !guess.trim() || !roomId || !myId) return;
-    const clean = guess.trim();
-    await db.ref(`rooms/${roomId}/messages`).push().set({
-      sender: myId,
-      tag: 'Guess',
-      text: `Guessed: ${clean}`
-    });
-    await db.ref(`rooms/${roomId}/pendingGuess`).set({
-      id: Date.now().toString(),
-      guesserUid: myId,
-      guess: clean,
-      resolved: false
-    });
-  }
-
-  async function respondToGuess(agreed) {
-    if (!roomId || !room || !room.pendingGuess) return;
-    const guesser = room.pendingGuess.guesserUid;
-    $('confirmBox').classList.remove('active');
-
-    if (agreed) {
-      await db.ref(`rooms/${roomId}/pendingGuess/resolved`).set(true);
-      await db.ref(`rooms/${roomId}/result`).set({
-        winnerUid: guesser,
-        reason: `Agreed on guess: "${room.pendingGuess.guess}"`
-      });
-      await db.ref(`rooms/${roomId}/status`).set('ended');
-    } else {
-      await db.ref(`rooms/${roomId}/pendingGuess`).set({
-        ...room.pendingGuess,
-        resolved: true
-      });
-      await db.ref(`rooms/${roomId}/messages`).push().set({
-        sender: myId,
-        type: 'system',
-        text: `Wrong guess (${room.pendingGuess.guess}). Keep playing!`
-      });
-    }
-  }
-
-  function renderDebateMessages(msgs) {
-    const box = $('debateMessages');
-    Object.entries(msgs).forEach(([key, m]) => {
-      if (seenMsgKeys.has(key)) return;
-      seenMsgKeys.add(key);
-      const isMe = m.sender === myId;
-      const div = document.createElement('div');
-      div.className = `msg ${isMe ? 'me' : 'opp'}`;
-      div.innerHTML = `<span class="meta">${isMe ? 'You' : 'Stranger'}</span>${escapeHtml(m.text)}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    });
-  }
-
-  async function sendDebateMessage() {
-    const text = $('debateInput').value.trim();
-    if (!text || !roomId || !myId) return;
-    $('debateInput').value = '';
-    await db.ref(`rooms/${roomId}/messages`).push().set({
-      sender: myId,
-      text
-    });
-  }
-
-  function newDebateOpponent() {
-    findStranger('debate');
-  }
-
-  function leaveDebateToHome() {
-    leaveRoom();
-    showScreen('homeScreen', 'Online');
-  }
-
-  async function showResultScreen(result) {
-    const won = result.winnerUid === myId;
-    $('resultIcon').textContent = won ? '🏆' : '😅';
-    $('resultTitle').textContent = won ? 'You Won' : 'You Lost';
-    $('resultTitle').className = won ? 'won-text' : 'lost-text';
-    $('resultDesc').textContent = result.reason || '';
-    $('revealMe').textContent = mySecret || '-';
-
-    let oppSecret = '-';
-    if (roomId && room && room.players) {
-      const otherUid = Object.keys(room.players).find(u => u !== myId);
-      if (otherUid) {
-        const snap = await db.ref(`secrets/${roomId}/${otherUid}`).once('value').catch(() => null);
-        if (snap && snap.val()) oppSecret = snap.val();
-      }
-    }
-    $('revealOpp').textContent = oppSecret;
-    $('rematchStatus').textContent = '';
-    showScreen('resultScreen', 'Result');
-  }
-
-  function requestRematch() {
-    $('rematchStatus').textContent = 'Starting a new round...';
-    findStranger('guess');
-  }
-
-  function findNewOpponent() {
-    findStranger('guess');
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  init();
-</script>
-</body>
-</html>
+    apiKey: "AIzaSyCLGD8lTdt3VlfUF0y8uST-ROebbOI
