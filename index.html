@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitch Duel — 1v1 &amp; Solo Football Modes</title>
+  <style>
+    :root {
+      --bg-base: #eaf2f0;
+      --mesh-1: rgba(16, 185, 129, 0.22);
+      --mesh-2: rgba(56, 189, 248, 0.22);
+      --mesh-3: rgba(168, 85, 247, 0.14);
+      --glass: rgba(255, 255, 255, 0.58);
+      --glass-strong: rgba(255, 255, 255, 0.8);
+      --glass-soft: rgba(255, 255, 255, 0.42);
+      --border: rgba(255, 255, 255, 0.7);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --text: #0b1320;
+      --muted: #4b5c6e;
+      --accent: #059669;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      --me-card: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(2, 132, 199, 0.9));
+      --me-text: #ffffff;
+      --opp-card: rgba(255, 255, 255, 0.68);
+      --opp-text: #0b1320;
+      --danger: #e11d48;
+      --shadow: 0 28px 70px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #060b11;
+      --mesh-1: rgba(16, 185, 129, 0.24);
+      --mesh-2: rgba(14, 165, 233, 0.22);
+      --mesh-3: rgba(99, 102, 241, 0.18);
+      --glass: rgba(18, 25, 36, 0.58);
+      --glass-strong: rgba(22, 31, 45, 0.84);
+      --glass-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.17);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #34d399;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+      --me-card: linear-gradient(135deg, rgba(16, 185, 129, 0.82), rgba(14, 165, 233, 0.82));
+      --me-text: #ffffff;
+      --opp-card: rgba(255, 255, 255, 0.1);
+      --opp-text: #f1f5f9;
+      --danger: #fb7185;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 14%, var(--mesh-1), transparent 44%),
+        radial-gradient(circle at 88% 18%, var(--mesh-2), transparent 42%),
+        radial-gradient(circle at 50% 92%, var(--mesh-3), transparent 48%),
+        var(--bg-base);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      transition: background 0.3s ease, color 0.25s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      height: min(800px, 94vh);
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--glass-soft);
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--accent-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    header h1 { font-size: 1rem; font-weight: 800; letter-spacing: -0.25px; }
+    .sub-status { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+    .theme-toggle {
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .screen.active { display: flex; animation: glassIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes glassIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .center-box { margin: auto; text-align: center; width: 100%; max-width: 410px; }
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--glass-soft);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+    .center-box h2 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.45px; margin-bottom: 8px; }
+    .center-box p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 16px; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 18px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+    button:active { transform: scale(0.968); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #fff;
+      width: 100%;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .btn-secondary {
+      background: var(--glass-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-row button { flex: 1; min-width: 110px; }
+
+    .choice-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+    .choice-card {
+      text-align: left;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 15px;
+      border-radius: 20px;
+    }
+    .choice-card strong { display: block; font-size: 0.94rem; margin-bottom: 2px; }
+    .choice-card span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; line-height: 1.36; }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--glass-soft);
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .stat-pill {
+      background: var(--glass-strong);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 6px 4px;
+    }
+    .stat-pill strong { display: block; font-size: 0.94rem; color: var(--text); margin-top: 1px; }
+
+    .bar {
+      background: var(--glass-soft);
+      color: var(--muted);
+      padding: 9px 14px;
+      font-size: 0.77rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .bar strong { color: var(--text); }
+
+    #chatScreen, #debateScreen, #careerScreen, #ladderScreen, #oddScreen, #gameScreen { padding: 0; position: relative; }
+
+    .leave-banner {
+      display: none;
+      margin: 8px 12px 0;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(225, 29, 72, 0.34);
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .leave-banner.active { display: flex; }
+
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .entry {
+      max-width: 84%;
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 0.89rem;
+      line-height: 1.4;
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+    .entry.me { align-self: flex-end; background: var(--me-card); color: var(--me-text); border-bottom-right-radius: 8px; }
+    .entry.opp { align-self: flex-start; background: var(--opp-card); color: var(--opp-text); border-color: var(--border); border-bottom-left-radius: 8px; }
+    .entry.system { align-self: center; background: var(--glass-soft); color: var(--muted); font-size: 0.74rem; font-weight: 600; border-radius: 999px; padding: 6px 13px; }
+    .entry .meta { font-size: 0.62rem; opacity: 0.78; margin-bottom: 2px; display: block; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .draft-line { font-size: 0.72rem; color: var(--muted); padding: 0 16px 6px; font-weight: 600; display: none; }
+    .draft-line.active { display: block; }
+
+    .panel-box {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      margin: 0 12px 9px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .panel-box.active { display: block; }
+    .panel-box.center { text-align: center; }
+    .ext-box { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.34); }
+
+    .controls {
+      padding: 10px 12px 14px;
+      background: var(--glass-soft);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 15px;
+    }
+    .mode-btn { flex: 1; padding: 7px 6px; font-size: 0.74rem; background: transparent; color: var(--muted); border-radius: 11px; }
+    .mode-btn.active { background: var(--accent-grad); color: #fff; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .input-row input { margin-bottom: 0; flex: 1; padding: 11px 15px; border-radius: 999px; }
+    .send-btn { width: auto; padding: 11px 18px; border-radius: 999px; background: var(--accent-grad); color: #fff; }
+
+
+    /* Menu & legal */
+    .menu-btn { background: var(--glass-strong); color: var(--text); border: 1px solid var(--border); border-radius: 12px; width: 38px; height: 38px; padding: 0; font-size: 1.15rem; flex-shrink: 0; }
+    .drawer { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(0,0,0,.55); }
+    .drawer.open { display: flex; }
+    .drawer-panel { width: min(360px, 88vw); height: 100%; overflow-y: auto; background: var(--bg-base); border-right: 1px solid var(--border-subtle); padding: 16px; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .drawer details { background: var(--glass-strong); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; }
+    .drawer summary { font-weight: 800; font-size: .86rem; cursor: pointer; }
+    .drawer p, .drawer li { font-size: .8rem; line-height: 1.55; color: var(--muted); margin-top: 8px; }
+    .drawer ul { padding-left: 18px; }
+    .drawer a { color: var(--accent); word-break: break-all; }
+    .foot-note { font-size: .68rem !important; margin: 14px 0 0 !important; }
+
+    /* Reels-style games */
+    .solo-body > * { flex-shrink: 0; }
+    #gameScreen, #careerScreen { min-height: 0; }
+    .pitch { background: linear-gradient(180deg,#0f7a4a,#0a5a37); border: 2px solid rgba(255,255,255,.35); border-radius: 22px; padding: 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .pitch-row { display: flex; justify-content: center; gap: 8px; }
+    .spot { width: 31%; min-height: 58px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.55); background: rgba(0,0,0,.22); color: #fff; font-size: .72rem; line-height: 1.25; padding: 5px; text-align: center; }
+    .spot b { display: block; font-size: .62rem; opacity: .75; }
+    .spot.filled { border-style: solid; background: rgba(0,0,0,.45); }
+    .spot.open-pick { border-color: #fde047; }
+    .spot:disabled { opacity: 1; }
+    .spin-name { font-size: 1.35rem; font-weight: 800; min-height: 34px; margin: 4px 0; }
+    .pick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; }
+    .pick { background: var(--glass-strong); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 7px 3px; font-size: .68rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .pick small { display: block; color: var(--muted); }
+    .pick.sel { background: var(--accent-grad); color: #fff; }
+    .pick.sel small { color: #fff; }
+    .price { font-weight: 800; color: var(--accent); font-size: .8rem; }
+    .list-btn { width: 100%; text-align: left; background: var(--glass-strong); color: var(--text); border: 1px solid var(--border); }
+
+    /* Solo Modes */
+    .solo-body { padding: 16px; min-height: 0; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+    .clue-stack { padding: 14px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; flex: 1; }
+    .clue-card, .glass-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 15px;
+    }
+    .clue-card .lbl, .glass-card .lbl { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; }
+    .clue-card .val { font-size: 0.94rem; font-weight: 700; margin-top: 3px; }
+    .feedback-msg { font-size: 0.82rem; font-weight: 700; padding: 4px 14px 10px; color: var(--muted); min-height: 24px; text-align: center; }
+    .reveal-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 10px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .reveal-box.active { display: block; }
+
+    .odd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .odd-tile {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text);
+    }
+    .odd-tile strong { display: block; font-size: 0.92rem; margin-bottom: 3px; }
+    .odd-tile span { font-size: 0.76rem; color: var(--muted); font-weight: 500; }
+
+    .ladder-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+    }
+    .ladder-card .tag { font-size: 0.68rem; text-transform: uppercase; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
+    .ladder-card h3 { font-size: 1.32rem; font-weight: 800; margin: 6px 0 4px; }
+    .ladder-card .sub { font-size: 0.82rem; color: var(--muted); }
+    .fee-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .draft-slots { display: flex; flex-direction: column; gap: 7px; }
+    .slot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--glass-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+    }
+    .slot-row strong { color: var(--accent); }
+
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .result-icon { font-size: 2.7rem; margin-bottom: 8px; }
+    .won-text { color: var(--accent); }
+    .lost-text { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <button class="menu-btn" onclick="toggleMenu(true)" aria-label="Menu">☰</button>
+      <div class="crest">PD</div>
+      <div>
+        <h1>Pitch Duel</h1>
+        <span class="sub-status" id="statusBadge">Connecting...</span>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">Light</button>
+  </header>
+
+  <section id="homeScreen" class="screen active">
+    <div class="center-box">
+      <div class="eyebrow">1v1 Pitch &amp; Solo Deck</div>
+      <h2>Guess, Relay &amp; Draft</h2>
+      <p>
+        Live <strong>10Q + 10A each</strong> 1v1 duels &amp; <strong>Debate Arena</strong>, plus solo
+        <strong>Career Path Relay</strong>, <strong>Transfer Fee Ladder</strong>, <strong>Odd-One-Out</strong>, and <strong>Blind 5-a-Side</strong>.
+      </p>
+      <button class="btn-primary" id="findBtn" onclick="openModeChoice()" disabled>Enter Arena</button>
+      <button class="btn-secondary" id="retryBtn" onclick="init()" style="width:100%; margin-top:10px; display:none;">Retry Connection</button>
+      <p id="homeError" style="margin-top:12px; color:var(--danger); font-size:0.84rem;"></p>
+      <p class="foot-note">Unofficial fan game. Not affiliated with any player, club or league. See ☰ for details.</p>
+    </div>
+  </section>
+
+  <section id="modeScreen" class="screen">
+    <div class="center-box">
+      <div class="eyebrow">Select Mode</div>
+      <h2>Choose Your Arena</h2>
+      <div class="choice-stack">
+        <button class="choice-card" onclick="findOpponent('guess')">
+          <strong>Guess the Footballer (1v1 Live)</strong>
+          <span>10 Q &amp; 10 A each, +10 extra time when both hit 0, and leave alerts.</span>
+        </button>
+        <button class="choice-card" onclick="findOpponent('debate')">
+          <strong>Debate Arena (1v1 Live)</strong>
+          <span>Head-to-head club &amp; player debates with live leave alerts.</span>
+        </button>
+        <button class="choice-card" onclick="startCareerRelay()">
+          <strong>Career Path Relay (Solo)</strong>
+          <span>Progressive clues. Reveal Answer option unlocks only if you miss or give up.</span>
+        </button>
+        <button class="choice-card" onclick="startTransferLadder()">
+          <strong>Transfer Fee Ladder (Solo)</strong>
+          <span>Higher or Lower streak. Reveal Fee option available on a miss.</span>
+        </button>
+        <button class="choice-card" onclick="startOddOneOut()">
+          <strong>Squad Odd-One-Out (Solo)</strong>
+          <span>Spot the 1 player who doesn't match the others' league or nation.</span>
+        </button>
+        <button class="choice-card" onclick="startBlind5()">
+          <strong>Blind 5-a-Side (Reels)</strong>
+          <span>Spin a random player, place him on the pitch. No moving! 2 skips.</span>
+        </button>
+        <button class="choice-card" onclick="startSpinDraft()">
+          <strong>Spin the Wheel Draft</strong>
+          <span>Spin a club, pick 1 player from it for each position.</span>
+        </button>
+        <button class="choice-card" onclick="startBudget()">
+          <strong>$15 Budget Team</strong>
+          <span>Build a 5-a-side from $5 to $1 players.</span>
+        </button>
+        <button class="choice-card" onclick="startRanking()">
+          <strong>Blind Ranking</strong>
+          <span>Rank 5 players 1 to 5 without knowing who comes next.</span>
+        </button>
+        <button class="choice-card" onclick="startSBS()">
+          <strong>Start, Bench, Sell</strong>
+          <span>3 players, 1 start, 1 bench, 1 sell.</span>
+        </button>
+      </div>
+      <button class="btn-secondary" style="width:100%; margin-top:12px;" onclick="showScreen('homeScreen', 'Ready')">Back</button>
+    </div>
+  </section>
+
+  <section id="matchScreen" class="screen">
+    <div class="center-box">
+      <div class="spinner"></div>
+      <h2>Finding Opponent...</h2>
+      <p id="matchSub">Searching live queue...</p>
+      <button class="btn-secondary" style="margin-top:8px; width:100%;" onclick="cancelMatch()">Cancel</button>
+    </div>
+  </section>
+
+  <section id="setupScreen" class="screen">
+    <div class="center-box">
+      <div class="eyebrow">Pre-Match Lock</div>
+      <h2>Pick Your Secret Player</h2>
+      <p>Stays hidden until full time.</p>
+      <input type="text" id="secretInput" placeholder="e.g., Martin Odegaard, Barella..." maxlength="40" />
+      <button class="btn-primary" id="lockBtn" onclick="submitSecret()">Lock In Player</button>
+      <p id="setupStatus" style="margin-top:12px; font-size:0.84rem; color:var(--muted);"></p>
+    </div>
+  </section>
+
+  <section id="chatScreen" class="screen">
+    <div class="scoreboard">
+      <div class="stat-pill">Your Q<strong id="myQLeft">10</strong></div>
+      <div class="stat-pill">Your A<strong id="myALeft">10</strong></div>
+      <div class="stat-pill">Opp Q<strong id="oppQLeft">10</strong></div>
+      <div class="stat-pill">Opp A<strong id="oppALeft">10</strong></div>
+    </div>
+    <div class="bar">
+      <span>Your Pick: <strong id="mySecretDisplay">-</strong></span>
+      <button class="btn-secondary" style="padding:4px 10px; font-size:0.7rem; border-radius:999px;" onclick="leaveToHome()">Leave</button>
+    </div>
+    <div class="leave-banner" id="guessLeaveBanner">
+      <span>Opponent left the pitch.</span>
+      <button class="btn-secondary" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="findOpponent('guess')">New Match</button>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="draft-line" id="guessDraft">Opponent is drafting a move...</div>
+    <div class="panel-box ext-box center" id="extBox">
+      <p id="extText" style="margin-bottom:8px; font-weight:700;"></p>
+      <div class="btn-row" id="extButtons"></div>
+    </div>
+    <div class="panel-box center" id="confirmBox">
+      <p id="confirmText" style="margin-bottom:8px; font-weight:700;"></p>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="respondToGuess(true)">Confirm Goal</button>
+        <button class="btn-secondary" onclick="respondToGuess(false)">Cleared — Play On</button>
+      </div>
+    </div>
+    <div class="panel-box" id="guessDrawer">
+      <p style="margin-bottom:8px; font-weight:700;">Call Your Final Guess</p>
+      <div class="input-row">
+        <input type="text" id="guessInput" placeholder="Footballer name..." maxlength="40" onkeypress="if(event.key==='Enter') submitGuess()" />
+        <button class="send-btn" onclick="submitGuess()">Shoot</button>
+        <button class="btn-secondary" style="padding:10px 12px; border-radius:999px;" onclick="toggleGuessDrawer(false)">✕</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeQ" onclick="setMode('Q')">Question (10)</button>
+        <button class="mode-btn" id="modeA" onclick="setMode('A')">Answer (10)</button>
+        <button class="mode-btn" onclick="toggleGuessDrawer(true)">Call Guess</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="chatInput" placeholder="Ask a tactical clue..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="careerScreen" class="screen">
+    <div class="bar">
+      <span><strong>Career Path Relay</strong> · Clue <strong id="careerClueCount">1/5</strong></span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-secondary" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="revealNextCareerClue()" id="nextClueBtn">Next Clue</button>
+        <button class="btn-secondary" style="padding:5px 10px; font-size:0.72rem; border-radius:999px; display:none;" onclick="revealCareerAnswer()" id="careerRevealBtn">Reveal Answer</button>
+        <button class="btn-danger" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="showScreen('modeScreen', 'Modes')">Exit</button>
+      </div>
+    </div>
+    <div class="clue-stack" id="careerClues"></div>
+    <div class="reveal-box" id="careerRevealBox"></div>
+    <div class="feedback-msg" id="careerFeedback"></div>
+    <div class="controls">
+      <div class="input-row">
+        <input type="text" id="careerGuessInput" placeholder="Guess the footballer..." onkeypress="if(event.key==='Enter') submitCareerGuess()" />
+        <button class="send-btn" onclick="submitCareerGuess()">Guess</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="giveUpCareerRelay()">Give Up &amp; Unlock Reveal</button>
+        <button class="btn-secondary" onclick="startCareerRelay()">New Player</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ladderScreen" class="screen">
+    <div class="bar">
+      <span><strong>Transfer Fee Ladder</strong> · Streak: <strong id="ladderStreak">0</strong> · Best: <strong id="ladderBest">0</strong></span>
+      <button class="btn-danger" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="showScreen('modeScreen', 'Modes')">Exit</button>
+    </div>
+    <div class="solo-body" style="justify-content:center;">
+      <div class="ladder-card">
+        <div class="tag">Anchor Player</div>
+        <h3 id="ladderBaseName">-</h3>
+        <div class="sub" id="ladderBaseMeta">-</div>
+        <div class="fee-pill" id="ladderBaseFee">€0M</div>
+      </div>
+      <div class="ladder-card">
+        <div class="tag">Challenger (Higher or Lower Fee?)</div>
+        <h3 id="ladderNextName">-</h3>
+        <div class="sub" id="ladderNextMeta">-</div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="answerLadder('higher')">Higher Fee ▲</button>
+          <button class="btn-secondary" onclick="answerLadder('lower')">Lower Fee ▼</button>
+        </div>
+      </div>
+      <div class="reveal-box" id="ladderRevealBox"></div>
+      <div class="btn-row" id="ladderMissActions" style="display:none;">
+        <button class="btn-secondary" onclick="revealLadderAnswer()">Reveal Fee</button>
+        <button class="btn-primary" onclick="startTransferLadder()">Try Again</button>
+      </div>
+      <div class="feedback-msg" id="ladderFeedback"></div>
+    </div>
+  </section>
+
+  <section id="oddScreen" class="screen">
+    <div class="bar">
+      <span><strong>Squad Odd-One-Out</strong> · Score: <strong id="oddScore">0</strong></span>
+      <button class="btn-danger" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="showScreen('modeScreen', 'Modes')">Exit</button>
+    </div>
+    <div class="solo-body" style="justify-content:center;">
+      <div class="glass-card" style="text-align:center;">
+        <div class="lbl">Rule</div>
+        <div id="oddRule" style="font-size:0.96rem; font-weight:800; margin-top:4px;">Tap the 1 player who does NOT belong</div>
+      </div>
+      <div class="odd-grid" id="oddGrid"></div>
+      <div class="reveal-box" id="oddRevealBox"></div>
+      <div class="btn-row" id="oddMissActions" style="display:none;">
+        <button class="btn-secondary" onclick="revealOddAnswer()">Reveal Answer</button>
+        <button class="btn-primary" onclick="nextOddRound()">Next Set</button>
+      </div>
+      <div class="feedback-msg" id="oddFeedback"></div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="bar">
+      <span><strong id="gameTitle">Game</strong> <span id="gameStatus"></span></span>
+      <button class="btn-danger" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="exitGame()">Exit</button>
+    </div>
+    <div class="solo-body" id="gameBody"></div>
+  </section>
+
+  <section id="debateScreen" class="screen">
+    <div class="bar">
+      <span><strong>Debate Arena</strong></span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-secondary" style="padding:5px 11px; font-size:0.72rem; border-radius:999px;" onclick="findOpponent('debate')">Next</button>
+        <button class="btn-danger" style="padding:5px 11px; font-size:0.72rem; border-radius:999px;" onclick="leaveToHome()">Leave</button>
+      </div>
+    </div>
+    <div class="leave-banner" id="debateLeaveBanner">
+      <span>Opponent left the arena.</span>
+      <button class="btn-secondary" style="padding:5px 10px; font-size:0.72rem; border-radius:999px;" onclick="findOpponent('debate')">New Match</button>
+    </div>
+    <div class="messages" id="debateMessages"></div>
+    <div class="draft-line" id="debateDraft">Opponent is drafting a take...</div>
+    <div class="controls">
+      <div class="input-row">
+        <input type="text" id="debateInput" placeholder="Drop your take..." onkeypress="if(event.key==='Enter') sendDebateMessage()" />
+        <button class="send-btn" onclick="sendDebateMessage()">Post</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="center-box">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <div class="eyebrow">Full Time</div>
+      <h2 id="resultTitle" class="won-text">Victory</h2>
+      <p id="resultDesc"></p>
+      <p style="font-size:0.88rem; margin-bottom:20px; line-height:1.65;">
+        Your pick: <strong id="revealMe">-</strong><br />
+        Opponent pick: <strong id="revealOpp">-</strong>
+      </p>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="openModeChoice()">Play Again</button>
+        <button class="btn-secondary" onclick="showScreen('homeScreen', 'Ready')">Home</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this) toggleMenu(false)">
+  <nav class="drawer-panel" aria-label="Info and legal">
+    <div class="drawer-head">
+      <strong>Info &amp; Legal</strong>
+      <button class="menu-btn" onclick="toggleMenu(false)" aria-label="Close">✕</button>
+    </div>
+
+    <details open>
+      <summary>Disclaimer</summary>
+      <p>Pitch Duel is an independent, free fan-made game. It is <strong>not affiliated with, endorsed by or sponsored by</strong> any footballer, club, league, federation, FIFA, UEFA, FIFPRO, EA Sports or any other company.</p>
+      <p>Player, club and league names are used only to identify them in trivia and games. All names and trademarks belong to their respective owners. This game uses no official logos, crests, kits or player photos.</p>
+    </details>
+
+    <details>
+      <summary>Ratings, Fees &amp; Accuracy</summary>
+      <p>Ratings are our own unofficial opinions made for gameplay. They are not taken from, or approved by, any official game or data provider, and are not a judgement of any person.</p>
+      <p>Transfer fees are approximate public reports. Squads, fees and career paths may be wrong or out of date. Do not rely on them for any decision.</p>
+    </details>
+
+    <details>
+      <summary>No Money, No Betting</summary>
+      <p>This game has no betting, gambling, prizes or purchases. "$15 Budget" and other prices are game points only and have no real value.</p>
+    </details>
+
+    <details>
+      <summary>Removal &amp; Correction Requests</summary>
+      <p>If you are a player, representative or rights owner and want a name, detail or content corrected or removed, contact us with the details and proof of your connection. We will review it and act on valid requests as soon as we reasonably can.</p>
+      <p>Contact: <a class="contact-link"></a></p>
+    </details>
+
+    <details>
+      <summary>Privacy Policy</summary>
+      <ul>
+        <li>No account, real name, email or phone number is needed. Online modes use Google Firebase anonymous sign-in, which creates a random ID.</li>
+        <li>In 1v1 modes, your messages, guesses, secret player pick and match activity are stored in a Firebase database. They are not automatically deleted when a match ends.</li>
+        <li>Theme, best streak and recently shown players are saved in your own browser.</li>
+        <li>Google and other hosting or script providers may receive technical data such as your IP address.</li>
+        <li>Do not type personal information in chat. To ask for data to be deleted, contact <a class="contact-link"></a></li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Terms &amp; Chat Rules</summary>
+      <ul>
+        <li>You should be at least 13 years old to use the 1v1 chat modes.</li>
+        <li><strong>Using rude words or slurs in 1v1 modes gets you banned from those modes.</strong></li>
+        <li>No abuse, hate speech, threats, sexual content, defamation, spam or sharing of personal information.</li>
+        <li>Users are responsible for what they write. Messages are not checked before they appear.</li>
+        <li>Leave the match if someone breaks the rules, and report it to the contact above.</li>
+        <li>The game is provided "as is", without warranty, to the extent the law allows.</li>
+      </ul>
+    </details>
+    <p class="foot-note">Last updated: 30 December 2026</p>
+  </nav>
+</div>
+
+<script>
+  // ===== PLAYER DATABASE (squads as of the summer 2026 window) =====
+  // Name|Nation|Position|Game rating|Fee of latest move (€M)|Previous clubs
+  const PLAYER_DATA = `
+#Arsenal|Premier League
+David Raya|Spain|GK|87|32|Blackburn>Brentford
+Kepa Arrizabalaga|Spain|GK|80|6|Athletic Club>Chelsea
+Illan Meslier|France|GK|77|0|Lorient>Leeds
+William Saliba|France|CB|88|30|Saint-Etienne>Marseille
+Gabriel Magalhaes|Brazil|CB|88|26|Avai>Lille
+Jurrien Timber|Netherlands|RB|85|40|Ajax
+Ben White|England|RB|82|58|Brighton>Leeds>Brighton
+Riccardo Calafiori|Italy|LB|83|45|Roma>Basel>Bologna
+Myles Lewis-Skelly|England|LB|80||
+Piero Hincapie|Ecuador|CB|84|40|Talleres>Bayer Leverkusen
+Cristhian Mosquera|Spain|CB|79|15|Valencia
+Ezri Konsa|England|CB|84|60|Charlton>Brentford>Aston Villa
+Declan Rice|England|CDM|89|116|West Ham
+Martin Zubimendi|Spain|CDM|86|70|Real Sociedad
+Bruno Guimaraes|Brazil|CM|87|88|Athletico Paranaense>Lyon>Newcastle
+Martin Odegaard|Norway|CAM|87|35|Stromsgodset>Real Madrid>Heerenveen>Vitesse>Real Sociedad
+Mikel Merino|Spain|CM|83|33|Osasuna>Dortmund>Newcastle>Real Sociedad
+Eberechi Eze|England|CAM|85|70|QPR>Crystal Palace
+Bukayo Saka|England|RW|88||
+Noni Madueke|England|RW|81|55|PSV>Chelsea
+Christos Tzolis|Greece|LW|82|40|PAOK>Norwich>Club Brugge
+Viktor Gyokeres|Sweden|ST|85|65|Brighton>Coventry>Sporting CP
+Kai Havertz|Germany|ST|83|75|Bayer Leverkusen>Chelsea
+#Man City|Premier League
+Gianluigi Donnarumma|Italy|GK|89|30|AC Milan>PSG
+Geronimo Rulli|Argentina|GK|80||Estudiantes>Real Sociedad>Villarreal>Ajax>Marseille
+Ruben Dias|Portugal|CB|87|68|Benfica
+Josko Gvardiol|Croatia|CB|85|90|Dinamo Zagreb>RB Leipzig
+Abdukodir Khusanov|Uzbekistan|CB|80|40|Lens
+Marc Guehi|England|CB|85|23|Chelsea>Crystal Palace
+Rayan Ait-Nouri|Algeria|LB|82|37|Angers>Wolves
+Rico Lewis|England|RB|79||
+Matheus Nunes|Portugal|RB|81|62|Sporting CP>Wolves
+Nico O'Reilly|England|LB|83||
+Elliot Anderson|England|CM|85|135|Newcastle>Nottingham Forest
+Enzo Fernandez|Argentina|CM|86|145|River Plate>Benfica>Chelsea
+Ayyoub Bouaddi|Morocco|CM|82|95|Lille
+Mateo Kovacic|Croatia|CM|81|29|Dinamo Zagreb>Inter Milan>Real Madrid>Chelsea
+Phil Foden|England|CAM|85||
+Rayan Cherki|France|CAM|85|36|Lyon
+Jeremy Doku|Belgium|LW|85|60|Anderlecht>Rennes
+Antoine Semenyo|Ghana|RW|85|72|Bristol City>Bournemouth
+Iliman Ndiaye|Senegal|LW|82|70|Sheffield United>Marseille>Everton
+Erling Haaland|Norway|ST|91|60|Molde>Salzburg>Dortmund
+#Liverpool|Premier League
+Alisson Becker|Brazil|GK|88|62|Internacional>Roma
+Giorgi Mamardashvili|Georgia|GK|83|30|Valencia
+Virgil van Dijk|Netherlands|CB|87|84|Groningen>Celtic>Southampton
+Ronald Araujo|Uruguay|CB|82||Boston River>Barcelona
+Jeremy Jacquet|France|CB|79|64|Rennes
+Giovanni Leoni|Italy|CB|76|31|Sampdoria>Parma
+Joe Gomez|England|CB|78|5|Charlton
+Milos Kerkez|Hungary|LB|82|47|AZ Alkmaar>Bournemouth
+Jeremie Frimpong|Netherlands|RB|83|40|Celtic>Bayer Leverkusen
+Conor Bradley|Northern Ireland|RB|79||Bolton
+Ryan Gravenberch|Netherlands|CDM|86|40|Ajax>Bayern Munich
+Alexis Mac Allister|Argentina|CM|85|42|Argentinos Juniors>Boca Juniors>Brighton
+Dominik Szoboszlai|Hungary|CAM|87|70|Salzburg>RB Leipzig
+Florian Wirtz|Germany|CAM|87|125|Bayer Leverkusen
+Cody Gakpo|Netherlands|LW|83|42|PSV
+Bradley Barcola|France|LW|85|125|Lyon>PSG
+Victor Munoz|Spain|RW|79|40|Real Madrid>Osasuna
+Alexander Isak|Sweden|ST|87|145|AIK>Dortmund>Willem II>Real Sociedad>Newcastle
+Hugo Ekitike|France|ST|85|95|Reims>PSG>Eintracht Frankfurt
+Rio Ngumoha|England|LW|78||Chelsea
+#Chelsea|Premier League
+Emiliano Martinez|Argentina|GK|85|9|Arsenal>Aston Villa
+Reece James|England|RB|85||Wigan
+Malo Gusto|France|RB|81|30|Lyon
+Levi Colwill|England|CB|82||Huddersfield>Brighton
+Wesley Fofana|France|CB|79|80|Saint-Etienne>Leicester
+Maxence Lacroix|France|CB|83|61|Sochaux>Wolfsburg>Crystal Palace
+Jorrel Hato|Netherlands|LB|80|44|Ajax
+Pep Chavarria|Spain|LB|78||Real Zaragoza>Rayo Vallecano
+Marco Palestra|Italy|RB|80|57|Atalanta>Cagliari
+Moises Caicedo|Ecuador|CDM|88|133|Independiente del Valle>Brighton
+Romeo Lavia|Belgium|CDM|77|62|Man City>Southampton
+Jordan Henderson|England|CM|75|0|Sunderland>Liverpool>Al-Ettifaq>Ajax>Brentford
+Valentin Barco|Argentina|CM|80||Boca Juniors>Brighton>Sevilla>Strasbourg
+Cole Palmer|England|CAM|87|47|Man City
+Morgan Rogers|England|CAM|85|138|West Brom>Man City>Middlesbrough>Aston Villa
+Estevao|Brazil|RW|83|34|Palmeiras
+Pedro Neto|Portugal|RW|82|60|Braga>Lazio>Wolves
+Geovany Quenda|Portugal|RW|79|50|Sporting CP
+Jamie Gittens|England|LW|77|60|Dortmund
+Joao Pedro|Brazil|ST|85|63|Fluminense>Watford>Brighton
+Emmanuel Emegha|Netherlands|ST|78||Sparta Rotterdam>Royal Antwerp>Sturm Graz>Strasbourg
+Danny Welbeck|England|ST|79||Man United>Arsenal>Watford>Brighton
+#Man United|Premier League
+Senne Lammens|Belgium|GK|82|21|Club Brugge>Royal Antwerp
+Matthijs de Ligt|Netherlands|CB|82|45|Ajax>Juventus>Bayern Munich
+Lisandro Martinez|Argentina|CB|82|57|Newell's Old Boys>Defensa y Justicia>Ajax
+Leny Yoro|France|CB|80|62|Lille
+Harry Maguire|England|CB|80|87|Sheffield United>Hull>Leicester
+Ayden Heaven|England|CB|76||Arsenal
+Diogo Dalot|Portugal|RB|81|22|Porto>AC Milan
+Noussair Mazraoui|Morocco|RB|80|15|Ajax>Bayern Munich
+Luke Shaw|England|LB|80|37|Southampton
+Patrick Dorgu|Denmark|LB|79|30|Lecce
+Carlos Baleba|Cameroon|CDM|81|76|Lille>Brighton
+Andrey Santos|Brazil|CM|80|56|Vasco da Gama>Chelsea>Strasbourg>Chelsea
+Youri Tielemans|Belgium|CM|82|40|Anderlecht>Monaco>Leicester>Aston Villa
+Kobbie Mainoo|England|CM|82||
+Bruno Fernandes|Portugal|CAM|89|55|Novara>Udinese>Sampdoria>Sporting CP
+Matheus Cunha|Brazil|CAM|83|74|Sion>RB Leipzig>Hertha>Atletico Madrid>Wolves
+Mason Mount|England|CAM|78|64|Vitesse>Derby>Chelsea
+Bryan Mbeumo|Cameroon|RW|85|75|Troyes>Brentford
+Amad Diallo|Ivory Coast|RW|81|21|Atalanta>Rangers>Sunderland
+Marcus Rashford|England|LW|82||Aston Villa>Barcelona
+Benjamin Sesko|Slovenia|ST|82|76|Salzburg>RB Leipzig
+#Tottenham|Premier League
+Martin Dubravka|Slovakia|GK|78||Slovan Liberec>Sparta Prague>Newcastle>Burnley
+Antonin Kinsky|Czech Republic|GK|75|16|Slavia Prague
+Micky van de Ven|Netherlands|CB|85|40|Volendam>Wolfsburg
+Marcos Senesi|Argentina|CB|81|0|San Lorenzo>Feyenoord>Bournemouth
+Jan Paul van Hecke|Netherlands|CB|82|60|NAC Breda>Brighton
+Tosin Adarabioyo|England|CB|77|8|Man City>Blackburn>Fulham>Chelsea
+Pedro Porro|Spain|RB|84|40|Girona>Man City>Sporting CP
+Destiny Udogie|Italy|LB|80|18|Verona>Udinese
+Andy Robertson|Scotland|LB|81|0|Queen's Park>Dundee United>Hull>Liverpool
+Sandro Tonali|Italy|CDM|86|108|Brescia>AC Milan>Newcastle
+Mateus Fernandes|Portugal|CM|81|99|Sporting CP>Southampton>West Ham
+Conor Gallagher|England|CM|79|40|Chelsea>Crystal Palace>Atletico Madrid
+Lucas Bergvall|Sweden|CM|80|10|Djurgarden
+Archie Gray|England|CM|77|35|Leeds
+Xavi Simons|Netherlands|CAM|82|65|PSG>PSV>RB Leipzig
+James Maddison|England|CAM|82|46|Coventry>Norwich>Leicester
+Dejan Kulusevski|Sweden|RW|82|35|Atalanta>Parma>Juventus
+Mohammed Kudus|Ghana|RW|82|64|Nordsjaelland>Ajax>West Ham
+Savio|Brazil|RW|82|88|Atletico Mineiro>Troyes>PSV>Girona>Man City
+Mykhailo Mudryk|Ukraine|LW|75||Shakhtar>Chelsea
+Omar Marmoush|Egypt|ST|83||Wolfsburg>Eintracht Frankfurt>Man City
+Dominic Solanke|England|ST|81|64|Chelsea>Liverpool>Bournemouth
+Richarlison|Brazil|ST|78|58|Fluminense>Watford>Everton
+Randal Kolo Muani|France|ST|80|38|Nantes>Eintracht Frankfurt>PSG>Juventus
+#Aston Villa|Premier League
+Zion Suzuki|Japan|GK|80|30|Urawa Reds>Sint-Truiden>Parma
+Matty Cash|Poland|RB|81|16|Nottingham Forest
+Pau Torres|Spain|CB|80|33|Villarreal
+Ian Maatsen|Netherlands|LB|79|45|Chelsea>Dortmund>Chelsea
+Matteo Ruggeri|Italy|LB|79|20|Atalanta>Atletico Madrid
+Boubacar Kamara|France|CDM|81|0|Marseille
+Amadou Onana|Belgium|CDM|81|60|Hamburg>Lille>Everton
+John McGinn|Scotland|CM|82|3|St Mirren>Hibernian
+Joao Gomes|Brazil|CM|81|44|Flamengo>Wolves
+Leon Goretzka|Germany|CM|81|0|Bochum>Schalke>Bayern Munich
+Johan Manzambi|Switzerland|CM|82|60|Freiburg
+Alejandro Garnacho|Argentina|LW|79||Man United>Chelsea
+Ibrahim Mbaye|Senegal|RW|79|55|PSG
+Nicolas Jackson|Senegal|ST|80|56|Villarreal>Chelsea>Bayern Munich>Chelsea
+#Newcastle|Premier League
+Nick Pope|England|GK|81|12|Charlton>Burnley
+Lukas Hornicek|Czech Republic|GK|78||Braga
+Tino Livramento|England|RB|81|40|Southampton
+Sven Botman|Netherlands|CB|81|37|Ajax>Lille
+Malick Thiaw|Germany|CB|82|35|Schalke>AC Milan
+Fabian Schar|Switzerland|CB|79|3|Basel>Hoffenheim>Deportivo
+Lewis Hall|England|LB|82|33|Chelsea
+Joelinton|Brazil|CM|81|44|Sport Recife>Hoffenheim>Rapid Wien>Hoffenheim
+Nico Gonzalez|Spain|CDM|80|56|Barcelona>Valencia>Porto>Man City
+Harvey Barnes|England|LW|80|44|Leicester
+Anthony Elanga|Sweden|RW|78|61|Man United>Nottingham Forest
+Matias Fernandez-Pardo|Belgium|RW|80|60|Gent>Lille
+Yoane Wissa|DR Congo|ST|79|63|Angers>Lorient>Brentford
+#Crystal Palace|Premier League
+Dean Henderson|England|GK|83|18|Man United>Sheffield United>Nottingham Forest
+Daniel Munoz|Colombia|RB|82|8|Atletico Nacional>Genk
+Tyrick Mitchell|England|LB|78||
+Adam Wharton|England|CM|82|22|Blackburn
+Daichi Kamada|Japan|CM|79|0|Sagan Tosu>Eintracht Frankfurt>Lazio
+Ismaila Sarr|Senegal|RW|82|15|Metz>Rennes>Watford>Marseille
+Brennan Johnson|Wales|RW|78|40|Nottingham Forest>Tottenham
+Jorgen Strand Larsen|Norway|ST|79|50|Groningen>Celta Vigo>Wolves
+Jean-Philippe Mateta|France|ST|80|11|Lyon>Mainz
+#Everton|Premier League
+Jordan Pickford|England|GK|85|29|Sunderland
+James Tarkowski|England|CB|81|0|Oldham>Brentford>Burnley
+Jarrad Branthwaite|England|CB|81||Carlisle>PSV
+Vitalii Mykolenko|Ukraine|LB|78|23|Dynamo Kyiv
+James Garner|England|CM|81|17|Man United>Nottingham Forest
+Christian Norgaard|Denmark|CDM|78|8|Brondby>Fiorentina>Brentford>Arsenal
+Kiernan Dewsbury-Hall|England|CAM|82|29|Leicester>Chelsea
+Jack Grealish|England|LW|80||Aston Villa>Man City
+Tyrique George|England|LW|74|28|Chelsea
+Thierno Barry|France|ST|76|30|Basel>Villarreal
+#Brighton|Premier League
+Bart Verbruggen|Netherlands|GK|82|20|NAC Breda>Anderlecht
+Lewis Dunk|England|CB|79||
+Luka Vuskovic|Croatia|CB|81|54|Hajduk Split>Hamburg>Tottenham
+Kaoru Mitoma|Japan|LW|81|3|Kawasaki Frontale>Union SG
+Yankuba Minteh|Gambia|RW|80|35|Newcastle>Feyenoord
+Georginio Rutter|France|CAM|77|47|Rennes>Hoffenheim>Leeds
+Ferdi Kadioglu|Turkey|LB|80|30|NEC>Fenerbahce
+#Bournemouth|Premier League
+Djordje Petrovic|Serbia|GK|80|29|New England>Chelsea>Strasbourg
+Adrien Truffert|France|LB|79|14|Rennes
+Alex Scott|England|CM|80|23|Bristol City
+Tyler Adams|USA|CDM|79|27|New York Red Bulls>RB Leipzig>Leeds
+Evanilson|Brazil|ST|79|37|Fluminense>Porto
+Justin Kluivert|Netherlands|CAM|80|11|Ajax>Roma>RB Leipzig>Nice>Valencia>Roma
+Junior Kroupi|France|ST|81|13|Lorient
+#Nottingham Forest|Premier League
+Matz Sels|Belgium|GK|80|6|Gent>Newcastle>Strasbourg
+Murillo|Brazil|CB|82|12|Corinthians
+Nikola Milenkovic|Serbia|CB|82|14|Partizan>Fiorentina
+Neco Williams|Wales|LB|80|19|Liverpool>Fulham
+Ola Aina|Nigeria|RB|80|0|Chelsea>Hull>Torino
+Morgan Gibbs-White|England|CAM|83|30|Wolves>Swansea>Sheffield United>Wolves
+Callum Hudson-Odoi|England|LW|78|4|Chelsea>Bayer Leverkusen>Chelsea
+Liam Delap|England|ST|77|53|Man City>Ipswich>Chelsea
+Chris Wood|New Zealand|ST|79|17|West Brom>Leicester>Leeds>Burnley>Newcastle
+#Brentford|Premier League
+Caoimhin Kelleher|Ireland|GK|81|15|Liverpool
+Nathan Collins|Ireland|CB|80|27|Stoke>Burnley>Wolves
+Mikkel Damsgaard|Denmark|CAM|80|14|Nordsjaelland>Sampdoria
+Yehor Yarmoliuk|Ukraine|CM|78||Dnipro-1
+Kevin Schade|Germany|LW|79|25|Freiburg
+Dango Ouattara|Burkina Faso|RW|79|43|Lorient>Bournemouth
+Igor Thiago|Brazil|ST|82|33|Cruzeiro>Ludogorets>Club Brugge
+#Fulham|Premier League
+Bernd Leno|Germany|GK|81|10|Stuttgart>Bayer Leverkusen>Arsenal
+Antonee Robinson|USA|LB|80|2|Everton>Wigan
+Calvin Bassey|Nigeria|CB|80|22|Leicester>Rangers>Ajax
+Sander Berge|Norway|CDM|79|23|Genk>Sheffield United>Burnley
+Alex Iwobi|Nigeria|CAM|80|26|Arsenal>Everton
+Emile Smith Rowe|England|CAM|78|32|Arsenal
+Gonzalo Garcia|Spain|ST|78|40|Real Madrid
+Rodrigo Muniz|Brazil|ST|77|9|Flamengo>Middlesbrough
+#Leeds|Premier League
+James Trafford|England|GK|80|46|Man City>Burnley>Man City
+Gabriel Gudmundsson|Sweden|LB|77|12|Groningen>Lille
+Ethan Ampadu|Wales|CDM|78|8|Exeter>Chelsea
+Anton Stach|Germany|CM|79|20|Mainz>Hoffenheim
+Noah Okafor|Switzerland|LW|78|20|Basel>Salzburg>AC Milan
+Dominic Calvert-Lewin|England|ST|80|0|Sheffield United>Everton
+#Real Madrid|La Liga
+Thibaut Courtois|Belgium|GK|89|35|Genk>Atletico Madrid>Chelsea
+Andriy Lunin|Ukraine|GK|79|9|Zorya
+Trent Alexander-Arnold|England|RB|85|10|Liverpool
+Denzel Dumfries|Netherlands|RB|84|20|Sparta Rotterdam>Heerenveen>PSV>Inter Milan
+Eder Militao|Brazil|CB|84|50|Sao Paulo>Porto
+Antonio Rudiger|Germany|CB|85|0|Stuttgart>Roma>Chelsea
+Ibrahima Konate|France|CB|84|0|Sochaux>RB Leipzig>Liverpool
+Dean Huijsen|Spain|CB|83|59|Juventus>Roma>Bournemouth
+Raul Asencio|Spain|CB|79||
+Alvaro Carreras|Spain|LB|83|50|Man United>Granada>Benfica
+Marc Cucurella|Spain|LB|85|55|Barcelona>Eibar>Getafe>Brighton>Chelsea
+Ferland Mendy|France|LB|80|48|Le Havre>Lyon
+Aurelien Tchouameni|France|CDM|85|80|Bordeaux>Monaco
+Federico Valverde|Uruguay|CM|89|5|Penarol
+Eduardo Camavinga|France|CM|82|31|Rennes
+Jude Bellingham|England|CAM|89|113|Birmingham>Dortmund
+Arda Guler|Turkey|CAM|85|20|Fenerbahce
+Bernardo Silva|Portugal|CM|86|0|Benfica>Monaco>Man City
+Brahim Diaz|Morocco|RW|82|17|Man City>Real Madrid>AC Milan
+Vinicius Junior|Brazil|LW|89|45|Flamengo
+Kylian Mbappe|France|ST|91|0|Monaco>PSG
+Rodrygo|Brazil|RW|83|45|Santos
+Yan Diomande|Ivory Coast|RW|85|125|Leganes>RB Leipzig
+Endrick|Brazil|ST|80|47|Palmeiras>Lyon
+Carlos Espi|Spain|ST|78|25|Levante
+#Barcelona|La Liga
+Joan Garcia|Spain|GK|86|25|Espanyol
+Wojciech Szczesny|Poland|GK|80|0|Arsenal>Roma>Juventus
+Dominik Livakovic|Croatia|GK|79|2|Dinamo Zagreb>Fenerbahce
+Jules Kounde|France|RB|84|50|Bordeaux>Sevilla
+Joao Cancelo|Portugal|RB|82|0|Benfica>Valencia>Inter Milan>Juventus>Man City>Bayern Munich>Barcelona>Al-Hilal
+Pau Cubarsi|Spain|CB|85||
+Eric Garcia|Spain|CB|83|0|Man City
+Andreas Christensen|Denmark|CB|78|0|Chelsea>Borussia Monchengladbach>Chelsea
+Alejandro Balde|Spain|LB|82||
+Gerard Martin|Spain|LB|79||Cornella
+Rodri|Spain|CDM|89|60|Villarreal>Atletico Madrid>Man City
+Pedri|Spain|CM|90|20|Las Palmas
+Frenkie de Jong|Netherlands|CM|85|86|Willem II>Ajax
+Gavi|Spain|CM|82||
+Marc Bernal|Spain|CDM|78||
+Dani Olmo|Spain|CAM|85|55|Dinamo Zagreb>RB Leipzig
+Fermin Lopez|Spain|CAM|85||Linares
+Lamine Yamal|Spain|RW|91||
+Raphinha|Brazil|LW|89|58|Sporting CP>Rennes>Leeds
+Anthony Gordon|England|LW|84|80|Everton>Preston>Everton>Newcastle
+Karim Adeyemi|Germany|RW|80|22|Salzburg>Dortmund
+Gabriel Jesus|Brazil|ST|79|10|Palmeiras>Man City>Arsenal
+#Atletico Madrid|La Liga
+Jan Oblak|Slovenia|GK|87|16|Olimpija>Benfica
+Juan Musso|Argentina|GK|78||Racing Club>Udinese>Atalanta
+Marcos Llorente|Spain|RB|84|30|Real Madrid>Alaves>Real Madrid
+Robin Le Normand|Spain|CB|81|35|Real Sociedad
+David Hancko|Slovakia|CB|83|26|Zilina>Fiorentina>Sparta Prague>Feyenoord
+Cristian Romero|Argentina|CB|84|40|Belgrano>Genoa>Atalanta>Tottenham
+Marc Pubill|Spain|RB|82|16|Levante>Almeria
+Alejandro Grimaldo|Spain|LB|84|22|Barcelona>Benfica>Bayer Leverkusen
+Pablo Barrios|Spain|CM|83||
+Koke|Spain|CM|80||
+Johnny Cardoso|USA|CDM|79|24|Internacional>Real Betis
+Morten Hjulmand|Denmark|CDM|83|40|Admira Wacker>Lecce>Sporting CP
+Alex Baena|Spain|LW|83|42|Villarreal
+Lee Kang-in|South Korea|CAM|82|40|Valencia>Mallorca>PSG
+Giuliano Simeone|Argentina|RW|82||River Plate>Zaragoza>Alaves
+Ademola Lookman|Nigeria|LW|83|35|Charlton>Everton>RB Leipzig>Fulham>Leicester>Atalanta
+Julian Alvarez|Argentina|ST|88|75|River Plate>Man City
+Alexander Sorloth|Norway|ST|81|32|Rosenborg>Crystal Palace>Trabzonspor>RB Leipzig>Real Sociedad>Villarreal
+Jonathan David|Canada|ST|80||Gent>Lille>Juventus
+#Athletic Club|La Liga
+Unai Simon|Spain|GK|85||
+Dani Vivian|Spain|CB|81||Mirandes
+Aymeric Laporte|Spain|CB|81||Athletic Club>Man City>Al-Nassr
+Yuri Berchiche|Spain|LB|79||Real Sociedad>PSG
+Mikel Jauregizar|Spain|CM|81||
+Oihan Sancet|Spain|CAM|82||
+Inaki Williams|Ghana|RW|82||
+Nico Williams|Spain|LW|85||
+Gorka Guruzeta|Spain|ST|79||Sabadell>Amorebieta
+#Real Sociedad|La Liga
+Alex Remiro|Spain|GK|82||Athletic Club>Huesca
+Takefusa Kubo|Japan|RW|81|6|FC Tokyo>Real Madrid>Mallorca>Villarreal>Getafe>Mallorca
+Mikel Oyarzabal|Spain|ST|85||Eibar
+Luka Sucic|Croatia|CM|78|10|Salzburg
+Hector Fort|Spain|RB|76|9|Barcelona
+Orri Oskarsson|Iceland|ST|76|20|Copenhagen
+#Real Betis|La Liga
+Isco|Spain|CAM|83|0|Valencia>Malaga>Real Madrid>Sevilla
+Antony|Brazil|RW|82|22|Sao Paulo>Ajax>Man United>Real Betis
+Giovani Lo Celso|Argentina|CM|80||Rosario Central>PSG>Real Betis>Tottenham>Villarreal>Tottenham
+Fran Garcia|Spain|LB|78|4|Rayo Vallecano>Real Madrid
+Dani Ceballos|Spain|CM|78|0|Real Betis>Real Madrid>Arsenal>Real Madrid
+Sofyan Amrabat|Morocco|CDM|78||Utrecht>Feyenoord>Club Brugge>Verona>Fiorentina>Man United>Fenerbahce
+Troy Parrott|Ireland|ST|79|16|Tottenham>AZ Alkmaar
+Cucho Hernandez|Colombia|ST|79|13|Watford>Columbus Crew
+#Villarreal|La Liga
+Peter Gulacsi|Hungary|GK|77|2|Liverpool>Salzburg>RB Leipzig
+Juan Foyth|Argentina|CB|79|15|Estudiantes>Tottenham
+Santi Comesana|Spain|CM|79|0|Rayo Vallecano
+Nicolas Pepe|Ivory Coast|RW|80|0|Angers>Lille>Arsenal>Nice>Trabzonspor
+Gerard Moreno|Spain|ST|80||Villarreal>Espanyol
+Ayoze Perez|Spain|ST|80|4|Tenerife>Newcastle>Leicester>Real Betis
+#Getafe|La Liga
+Dani Carvajal|Spain|RB|80|0|Bayer Leverkusen>Real Madrid
+David Soria|Spain|GK|81||Sevilla
+#Inter Milan|Serie A
+Ivan Provedel|Italy|GK|79||Empoli>Juve Stabia>Spezia>Lazio
+Josep Martinez|Spain|GK|78|14|Las Palmas>RB Leipzig>Genoa
+Alessandro Bastoni|Italy|CB|86|31|Atalanta>Parma
+Manuel Akanji|Switzerland|CB|84||Basel>Dortmund>Man City
+John Stones|England|CB|80|0|Barnsley>Everton>Man City
+Benjamin Pavard|France|CB|80||Lille>Stuttgart>Bayern Munich>Inter Milan>Marseille
+Yann Bisseck|Germany|CB|80|7|Koln>Aarhus
+Federico Dimarco|Italy|LB|87||Sion>Parma>Verona
+Carlos Augusto|Brazil|LB|80||Corinthians>Monza
+Djed Spence|England|RB|79|30|Middlesbrough>Tottenham
+Nicolo Barella|Italy|CM|87|25|Cagliari
+Hakan Calhanoglu|Turkey|CDM|85|0|Karlsruhe>Hamburg>Bayer Leverkusen>AC Milan
+Curtis Jones|England|CM|81|30|Liverpool
+Piotr Zielinski|Poland|CM|82|0|Udinese>Empoli>Napoli
+Petar Sucic|Croatia|CM|80|14|Dinamo Zagreb
+Lautaro Martinez|Argentina|ST|88|25|Racing Club
+Marcus Thuram|France|ST|84|0|Sochaux>Guingamp>Borussia Monchengladbach
+Francesco Pio Esposito|Italy|ST|80||Spezia
+Ange-Yoan Bonny|France|ST|78|23|Chateauroux>Parma
+#AC Milan|Serie A
+Mike Maignan|France|GK|86|15|PSG>Lille
+Fikayo Tomori|England|CB|79|29|Chelsea
+Strahinja Pavlovic|Serbia|CB|82|18|Partizan>Monaco>Salzburg
+Matteo Gabbia|Italy|CB|79||Lucchese>Villarreal
+Pervis Estupinan|Ecuador|LB|78|17|Watford>Villarreal>Brighton
+Adrien Rabiot|France|CM|84||PSG>Juventus>Marseille
+Samuele Ricci|Italy|CM|78|23|Empoli>Torino
+Ardon Jashari|Switzerland|CM|78|36|Luzern>Club Brugge
+Alexis Saelemaekers|Belgium|RW|81|7|Anderlecht>Bologna>Roma
+Diego Moreira|Belgium|LW|81|50|Benfica>Chelsea>Strasbourg
+Christian Pulisic|USA|CAM|83|20|Dortmund>Chelsea
+Goncalo Ramos|Portugal|ST|82|74|Benfica>PSG
+#Juventus|Serie A
+Guglielmo Vicario|Italy|GK|82||Udinese>Cagliari>Empoli>Tottenham
+Michele Di Gregorio|Italy|GK|80|20|Inter Milan>Monza
+Bremer|Brazil|CB|84|41|Atletico Mineiro>Torino
+Pierre Kalulu|France|CB|81|14|Lyon>AC Milan
+Federico Gatti|Italy|CB|78|8|Frosinone
+Jhon Lucumi|Colombia|CB|81||Deportivo Cali>Genk>Bologna
+Andrea Cambiaso|Italy|LB|81|9|Genoa>Bologna
+Manuel Locatelli|Italy|CDM|82|35|AC Milan>Sassuolo
+Khephren Thuram|France|CM|82|20|Monaco>Nice
+Weston McKennie|USA|CM|82|18|Schalke>Juventus>Leeds
+Teun Koopmeiners|Netherlands|CM|79|51|AZ Alkmaar>Atalanta
+Kenan Yildiz|Turkey|LW|85||Bayern Munich
+Francisco Conceicao|Portugal|RW|81|32|Porto>Ajax>Porto
+Nick Woltemade|Germany|ST|80||Werder Bremen>Stuttgart>Newcastle
+Kerim Alajbegovic|Bosnia|LW|78|30|Bayer Leverkusen>Salzburg>Bayer Leverkusen
+#Napoli|Serie A
+Alex Meret|Italy|GK|80|25|Udinese>SPAL
+Vanja Milinkovic-Savic|Serbia|GK|80|20|Man United>Lechia Gdansk>SPAL>Torino
+Giovanni Di Lorenzo|Italy|RB|82|8|Reggina>Matera>Empoli
+Amir Rrahmani|Kosovo|CB|82|14|Dinamo Zagreb>Verona
+Alessandro Buongiorno|Italy|CB|82|35|Torino
+Sam Beukema|Netherlands|CB|79|31|Go Ahead Eagles>AZ Alkmaar>Bologna
+Mathias Olivera|Uruguay|LB|79|15|Nacional>Getafe
+Leonardo Spinazzola|Italy|LB|78|0|Atalanta>Juventus>Roma
+Stanislav Lobotka|Slovakia|CDM|83|21|Trencin>Nordsjaelland>Celta Vigo
+Frank Anguissa|Cameroon|CM|82|16|Marseille>Fulham>Villarreal>Fulham
+Scott McTominay|Scotland|CM|85|30|Man United
+Billy Gilmour|Scotland|CM|77|14|Chelsea>Norwich>Chelsea>Brighton
+Kevin De Bruyne|Belgium|CAM|85|0|Genk>Chelsea>Werder Bremen>Wolfsburg>Man City
+David Neres|Brazil|RW|81|28|Sao Paulo>Ajax>Shakhtar>Benfica
+Matteo Politano|Italy|RW|80|19|Pescara>Sassuolo>Inter Milan
+Rasmus Hojlund|Denmark|ST|82|50|Copenhagen>Sturm Graz>Atalanta>Man United
+#Roma|Serie A
+Mile Svilar|Serbia|GK|85|0|Anderlecht>Benfica
+Gianluca Mancini|Italy|CB|82||Perugia>Atalanta
+Evan Ndicka|Ivory Coast|CB|82|0|Auxerre>Eintracht Frankfurt
+Wesley Franca|Brazil|RB|80|25|Flamengo
+Angelino|Spain|LB|79||Man City>PSV>RB Leipzig>Hoffenheim>Galatasaray
+Nahuel Molina|Argentina|RB|79|13|Boca Juniors>Udinese>Atletico Madrid
+Manu Kone|France|CM|83|18|Toulouse>Borussia Monchengladbach
+Bryan Cristante|Italy|CM|79|20|AC Milan>Benfica>Atalanta
+Matias Soule|Argentina|RW|82|26|Juventus>Frosinone
+Rodrigo Mora|Portugal|CAM|80|25|Porto
+Paulo Dybala|Argentina|CAM|81||Instituto>Palermo>Juventus
+Donyell Malen|Netherlands|ST|83|25|PSV>Dortmund>Aston Villa
+Santiago Castro|Argentina|ST|79|36|Velez>Bologna
+#Atalanta|Serie A
+Marco Carnesecchi|Italy|GK|83||Trapani>Cremonese
+Giorgio Scalvini|Italy|CB|79||
+Isak Hien|Sweden|CB|79|9|Djurgarden>Verona
+Ederson|Brazil|CM|83|22|Corinthians>Fortaleza>Salernitana
+Marten de Roon|Netherlands|CDM|80|13|Sparta Rotterdam>Heerenveen>Atalanta>Middlesbrough
+Charles De Ketelaere|Belgium|CAM|82|22|Club Brugge>AC Milan
+Giacomo Raspadori|Italy|ST|79|22|Sassuolo>Napoli>Atletico Madrid
+Gianluca Scamacca|Italy|ST|80|25|PSV>Sassuolo>West Ham
+#Lazio|Serie A
+Mattia Zaccagni|Italy|LW|80|9|Verona
+Mario Gila|Spain|CB|80|6|Real Madrid
+Davide Frattesi|Italy|CM|79||Sassuolo>Monza>Sassuolo>Inter Milan
+#Fiorentina|Serie A
+David de Gea|Spain|GK|83|0|Atletico Madrid>Man United
+Moise Kean|Italy|ST|81|13|Juventus>Everton>PSG>Juventus
+Albert Gudmundsson|Iceland|CAM|78||PSV>AZ Alkmaar>Genoa
+Franco Mastantuono|Argentina|RW|79||River Plate>Real Madrid
+Radu Dragusin|Romania|CB|76||Juventus>Genoa>Tottenham
+#Como|Serie A
+Nico Paz|Argentina|CAM|86||Real Madrid
+Assane Diao|Senegal|LW|78|12|Real Betis
+Maximo Perrone|Argentina|CM|79||Velez>Man City
+Trevoh Chalobah|England|CB|81|30|Ipswich>Huddersfield>Lorient>Chelsea>Crystal Palace>Chelsea
+Anastasios Douvikas|Greece|ST|79|14|Utrecht>Celta Vigo
+#Udinese|Serie A
+David Alaba|Austria|CB|77|0|Austria Wien>Bayern Munich>Real Madrid
+#Bayern Munich|Bundesliga
+Manuel Neuer|Germany|GK|85|30|Schalke
+Jonas Urbig|Germany|GK|78|7|Koln
+Dayot Upamecano|France|CB|85|43|Salzburg>RB Leipzig
+Jonathan Tah|Germany|CB|85|2|Hamburg>Bayer Leverkusen
+Kim Min-jae|South Korea|CB|81|50|Fenerbahce>Napoli
+Alphonso Davies|Canada|LB|83|10|Vancouver Whitecaps
+Josip Stanisic|Croatia|RB|80||Bayern Munich>Bayer Leverkusen
+Konrad Laimer|Austria|RB|83|0|Salzburg>RB Leipzig
+Nathaniel Brown|Germany|LB|82|50|Nurnberg>Eintracht Frankfurt
+Hiroki Ito|Japan|CB|78|24|Jubilo Iwata>Stuttgart
+Joshua Kimmich|Germany|CDM|89|9|RB Leipzig
+Aleksandar Pavlovic|Germany|CDM|84||
+Jamal Musiala|Germany|CAM|87||Chelsea
+Lennart Karl|Germany|CAM|81||
+Ismael Saibari|Morocco|CAM|83|50|PSV
+Michael Olise|France|RW|91|53|Reading>Crystal Palace
+Luis Diaz|Colombia|LW|87|70|Junior>Porto>Liverpool
+Serge Gnabry|Germany|RW|81|8|Arsenal>West Brom>Werder Bremen
+Harry Kane|England|ST|91|95|Leyton Orient>Millwall>Norwich>Leicester>Tottenham
+#Dortmund|Bundesliga
+Gregor Kobel|Switzerland|GK|86|15|Hoffenheim>Augsburg>Stuttgart
+Nico Schlotterbeck|Germany|CB|84|20|Freiburg>Union Berlin>Freiburg
+Waldemar Anton|Germany|CB|82|22|Hannover>Stuttgart
+Julian Ryerson|Norway|RB|81|5|Viking>Union Berlin
+Daniel Svensson|Sweden|LB|79|7|Nordsjaelland
+Felix Nmecha|Germany|CM|83|30|Man City>Wolfsburg
+Jobe Bellingham|England|CM|78|31|Birmingham>Sunderland
+Marcel Sabitzer|Austria|CM|79|19|Admira Wacker>Rapid Wien>RB Leipzig>Bayern Munich>Man United>Bayern Munich
+Joey Veerman|Netherlands|CM|81|22|Volendam>Heerenveen>PSV
+Konstantinos Karetsas|Greece|CAM|79|30|Genk
+Ethan Nwaneri|England|CAM|78||Arsenal>Marseille>Arsenal
+Maximilian Beier|Germany|ST|80|29|Hoffenheim>Hannover>Hoffenheim
+Serhou Guirassy|Guinea|ST|84|18|Lille>Koln>Amiens>Rennes>Stuttgart
+Fabio Silva|Portugal|ST|77|23|Porto>Wolves>Anderlecht>PSV>Rangers>Las Palmas>Wolves
+#Bayer Leverkusen|Bundesliga
+Mark Flekken|Netherlands|GK|79|10|Duisburg>Freiburg>Brentford
+Edmond Tapsoba|Burkina Faso|CB|82|20|Vitoria Guimaraes
+Jarell Quansah|England|CB|81|35|Bristol Rovers>Liverpool
+Miguel Gutierrez|Spain|LB|80|26|Real Madrid>Girona>Napoli
+Exequiel Palacios|Argentina|CM|81|17|River Plate
+Aleix Garcia|Spain|CM|82|18|Villarreal>Man City>Eibar>Girona
+Malik Tillman|USA|CAM|79|35|Bayern Munich>Rangers>PSV
+Ibrahim Maza|Algeria|CAM|81|12|Hertha
+Patrik Schick|Czech Republic|ST|83|27|Sparta Prague>Sampdoria>Roma>RB Leipzig
+#RB Leipzig|Bundesliga
+Maarten Vandevoordt|Belgium|GK|78|10|Genk
+David Raum|Germany|LB|82|26|Greuther Furth>Hoffenheim
+Castello Lukeba|France|CB|81|30|Lyon
+Willi Orban|Hungary|CB|80|2|Kaiserslautern
+Xaver Schlager|Austria|CM|79||Salzburg>Wolfsburg
+Christoph Baumgartner|Austria|CAM|81|24|Hoffenheim
+Antonio Nusa|Norway|LW|80|21|Stabaek>Club Brugge
+Marc Guiu|Spain|ST|73|16|Barcelona>Chelsea
+#Stuttgart|Bundesliga
+Alexander Nubel|Germany|GK|81||Paderborn>Schalke>Bayern Munich>Monaco
+Angelo Stiller|Germany|CDM|83|6|Bayern Munich>Hoffenheim
+Maximilian Mittelstadt|Germany|LB|81|1|Hertha
+Deniz Undav|Germany|ST|84|27|Meppen>Union SG>Brighton
+Jamie Leweling|Germany|RW|80|5|Greuther Furth>Union Berlin
+Ermedin Demirovic|Bosnia|ST|80|21|Freiburg>St Gallen>Augsburg
+#Eintracht Frankfurt|Bundesliga
+Robin Koch|Germany|CB|81||Kaiserslautern>Freiburg>Leeds
+Ritsu Doan|Japan|RW|80|21|Gamba Osaka>Groningen>PSV>Freiburg
+Jonathan Burkardt|Germany|ST|81|21|Mainz
+Can Uzun|Turkey|CAM|80|11|Nurnberg
+#PSG|Ligue 1
+Lucas Chevalier|France|GK|82|40|Lille
+Matvey Safonov|Russia|GK|80|20|Krasnodar
+Achraf Hakimi|Morocco|RB|89|68|Real Madrid>Dortmund>Inter Milan
+Marquinhos|Brazil|CB|86|31|Corinthians>Roma
+Willian Pacho|Ecuador|CB|86|40|Independiente del Valle>Royal Antwerp>Eintracht Frankfurt
+Illia Zabarnyi|Ukraine|CB|80|63|Dynamo Kyiv>Bournemouth
+Nuno Mendes|Portugal|LB|89|38|Sporting CP
+Lucas Hernandez|France|LB|80|45|Atletico Madrid>Bayern Munich
+Lucas Digne|France|LB|79|7|Lille>PSG>Roma>Barcelona>Everton>Aston Villa
+Vitinha|Portugal|CM|90|41|Porto>Wolves>Porto
+Joao Neves|Portugal|CM|89|60|Benfica
+Fabian Ruiz|Spain|CM|85|23|Real Betis>Elche>Real Betis>Napoli
+Warren Zaire-Emery|France|CM|84||
+Maghnes Akliouche|France|RW|83|50|Monaco
+Desire Doue|France|RW|86|50|Rennes
+Ousmane Dembele|France|ST|90|50|Rennes>Dortmund>Barcelona
+Khvicha Kvaratskhelia|Georgia|LW|90|70|Dinamo Tbilisi>Rubin Kazan>Dinamo Batumi>Napoli
+Mika Godts|Belgium|LW|80|45|Genk>Ajax
+Ferran Torres|Spain|ST|83|50|Valencia>Man City>Barcelona
+#Marseille|Ligue 1
+Leonardo Balerdi|Argentina|CB|79|11|Boca Juniors>Dortmund
+Pierre-Emile Hojbjerg|Denmark|CDM|81|15|Bayern Munich>Augsburg>Schalke>Southampton>Tottenham
+Amine Gouiri|Algeria|ST|79|19|Lyon>Nice>Rennes
+Igor Paixao|Brazil|LW|80|30|Coritiba>Feyenoord
+#Monaco|Ligue 1
+Denis Zakaria|Switzerland|CDM|81|20|Young Boys>Borussia Monchengladbach>Juventus>Chelsea>Juventus
+Ansu Fati|Spain|LW|78|11|Barcelona>Brighton>Barcelona
+Folarin Balogun|USA|ST|81|30|Arsenal>Middlesbrough>Reims>Arsenal
+Lamine Camara|Senegal|CM|80|15|Metz
+#Lyon|Ligue 1
+Corentin Tolisso|France|CM|82|0|Lyon>Bayern Munich
+Youssouf Fofana|France|CDM|78||Strasbourg>Monaco>AC Milan
+Pavel Sulc|Czech Republic|CAM|80|8|Viktoria Plzen
+#Lens|Ligue 1
+Florian Thauvin|France|RW|81||Bastia>Newcastle>Marseille>Tigres>Udinese
+Odsonne Edouard|France|ST|78||PSG>Celtic>Crystal Palace
+#Lille|Ligue 1
+Hakon Haraldsson|Iceland|CAM|80|15|Copenhagen
+Olivier Giroud|France|ST|74|0|Tours>Montpellier>Arsenal>Chelsea>AC Milan>LAFC
+#Galatasaray|Super Lig
+Ugurcan Cakir|Turkey|GK|79|28|Trabzonspor
+Davinson Sanchez|Colombia|CB|80||Atletico Nacional>Ajax>Tottenham
+Wilfried Singo|Ivory Coast|RB|78|31|Torino>Monaco
+Lucas Torreira|Uruguay|CDM|80||Pescara>Sampdoria>Arsenal>Atletico Madrid>Fiorentina>Arsenal
+Gabriel Sara|Brazil|CM|80|18|Sao Paulo>Norwich
+Leroy Sane|Germany|RW|81|0|Schalke>Man City>Bayern Munich
+Rafael Leao|Portugal|LW|84|38|Sporting CP>Lille>AC Milan
+Victor Osimhen|Nigeria|ST|87|75|Wolfsburg>Charleroi>Lille>Napoli
+#Fenerbahce|Super Lig
+Ederson Moraes|Brazil|GK|83|11|Rio Ave>Benfica>Man City
+Milan Skriniar|Slovakia|CB|81||Zilina>Sampdoria>Inter Milan>PSG
+Nathan Ake|Netherlands|CB|79|8|Chelsea>Bournemouth>Man City
+Marco Asensio|Spain|CAM|82||Mallorca>Espanyol>Real Madrid>PSG>Aston Villa
+Romelu Lukaku|Belgium|ST|79||Anderlecht>Chelsea>West Brom>Everton>Man United>Inter Milan>Chelsea>Roma>Napoli
+Talisca|Brazil|CAM|79||Bahia>Benfica>Besiktas>Guangzhou>Al-Nassr
+#Besiktas|Super Lig
+Leandro Trossard|Belgium|LW|81|20|Genk>Brighton>Arsenal
+Dusan Vlahovic|Serbia|ST|82|0|Partizan>Fiorentina>Juventus
+Orkun Kokcu|Turkey|CM|80||Feyenoord>Benfica
+#Trabzonspor|Super Lig
+Mohamed Salah|Egypt|RW|85|0|Al Mokawloon>Basel>Chelsea>Fiorentina>Roma>Liverpool
+Andre Onana|Cameroon|GK|78||Ajax>Inter Milan>Man United
+#Al-Nassr|Saudi Pro League
+Cristiano Ronaldo|Portugal|ST|84|0|Sporting CP>Man United>Real Madrid>Juventus>Man United
+Joao Felix|Portugal|CAM|83|30|Benfica>Atletico Madrid>Chelsea>Atletico Madrid>Barcelona>Chelsea>AC Milan>Chelsea
+Sadio Mane|Senegal|LW|80|30|Metz>Salzburg>Southampton>Liverpool>Bayern Munich
+Kingsley Coman|France|RW|82|25|PSG>Juventus>Bayern Munich
+Inigo Martinez|Spain|CB|80|0|Real Sociedad>Athletic Club>Barcelona
+#Al-Hilal|Saudi Pro League
+Yassine Bounou|Morocco|GK|83|21|Wydad>Atletico Madrid>Girona>Sevilla
+Theo Hernandez|France|LB|82|25|Atletico Madrid>Alaves>Real Madrid>Real Sociedad>AC Milan
+Kalidou Koulibaly|Senegal|CB|79|23|Metz>Genk>Napoli>Chelsea
+Ruben Neves|Portugal|CM|82|55|Porto>Wolves
+Sergej Milinkovic-Savic|Serbia|CM|82|40|Vojvodina>Genk>Lazio
+Malcom|Brazil|RW|80|60|Corinthians>Bordeaux>Barcelona>Zenit
+Gabriel Martinelli|Brazil|LW|81|70|Ituano>Arsenal
+Crysencio Summerville|Netherlands|LW|80|65|Feyenoord>Leeds>West Ham
+Karim Benzema|France|ST|82|0|Lyon>Real Madrid>Al-Ittihad
+Ollie Watkins|England|ST|82|58|Exeter>Brentford>Aston Villa
+#Al-Qadsiah|Saudi Pro League
+Tijjani Reijnders|Netherlands|CM|83|61|PEC Zwolle>AZ Alkmaar>AC Milan>Man City
+Mateo Retegui|Italy|ST|80|68|Boca Juniors>Tigre>Genoa>Atalanta
+Julian Quinones|Mexico|ST|80||Tigres>Atlas>America
+#Al-Ahli|Saudi Pro League
+Edouard Mendy|Senegal|GK|82|19|Reims>Rennes>Chelsea
+Ivan Toney|England|ST|81|42|Newcastle>Peterborough>Brentford
+Riyad Mahrez|Algeria|RW|78||Le Havre>Leicester>Man City>Al-Ahli
+Franck Kessie|Ivory Coast|CM|79|13|Atalanta>AC Milan>Barcelona
+#Inter Miami|MLS
+Lionel Messi|Argentina|RW|88|0|Barcelona>PSG
+Rodrigo De Paul|Argentina|CM|80|15|Racing Club>Valencia>Udinese>Atletico Madrid
+Casemiro|Brazil|CDM|80|0|Sao Paulo>Real Madrid>Porto>Real Madrid>Man United
+Luis Suarez|Uruguay|ST|76|0|Nacional>Groningen>Ajax>Liverpool>Barcelona>Atletico Madrid>Nacional>Gremio
+#Chicago Fire|MLS
+Robert Lewandowski|Poland|ST|82|0|Lech Poznan>Dortmund>Bayern Munich>Barcelona
+#Orlando City|MLS
+Antoine Griezmann|France|CAM|82|0|Real Sociedad>Atletico Madrid>Barcelona>Atletico Madrid
+#LAFC|MLS
+Son Heung-min|South Korea|LW|83|23|Hamburg>Bayer Leverkusen>Tottenham
+Hugo Lloris|France|GK|78|0|Nice>Lyon>Tottenham
+#Vancouver Whitecaps|MLS
+Thomas Muller|Germany|CAM|78|0|Bayern Munich
+#Ajax|Eredivisie
+Marc-Andre ter Stegen|Germany|GK|80||Borussia Monchengladbach>Barcelona
+Julian Brandt|Germany|CAM|80|0|Bayer Leverkusen>Dortmund
+Yves Bissouma|Mali|CDM|77|0|Lille>Brighton>Tottenham
+#Porto|Liga Portugal
+Diogo Costa|Portugal|GK|85||
+Jakub Kiwior|Poland|CB|79||Spezia>Arsenal>Porto
+Samu Aghehowa|Spain|ST|81|15|Granada>Atletico Madrid
+#Benfica|Liga Portugal
+Nicolas Otamendi|Argentina|CB|77||Velez>Porto>Valencia>Man City
+Vangelis Pavlidis|Greece|ST|83|18|Bochum>Willem II>AZ Alkmaar
+Claudio Echeverri|Argentina|CAM|76||River Plate>Man City`;
+
+  const PLAYERS = (() => {
+    let club = '', league = '';
+    const out = [];
+    PLAYER_DATA.trim().split('\n').forEach(line => {
+      if (line[0] === '#') { [club, league] = line.slice(1).split('|'); return; }
+      const [name, nation, pos, rating, fee, prev] = line.split('|');
+      const group = pos === 'GK' ? 'GK' : ['CB','LB','RB'].includes(pos) ? 'DF' : ['CDM','CM','CAM'].includes(pos) ? 'MF' : 'FW';
+      out.push({ name, nation, pos, group, club, league, rating: +rating,
+        feeM: fee === '' ? null : +fee, clubs: (prev ? prev.split('>') : []).concat(club) });
+    });
+    return out;
+  })();
+
+  window.addEventListener('error', (e) => {
+    const badge = document.getElementById('statusBadge');
+    const errEl = document.getElementById('homeError');
+    const retry = document.getElementById('retryBtn');
+    if (badge) badge.textContent = 'Error';
+    if (errEl) errEl.textContent = 'JS Error: ' + (e.message || 'Script failed');
+    if (retry) retry.style.display = 'block';
+  });
+
+  function loadScriptWithFallback(urls, onDone) {
+    let idx = 0;
+    function next() {
+      if (idx >= urls.length) return onDone(new Error('All SDK CDNs failed'));
+      const s = document.createElement('script');
+      s.src = urls[idx++];
+      s.onload = () => onDone(null);
+      s.onerror = next;
+      document.head.appendChild(s);
+    }
+    next();
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('gtf_theme', theme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+  }
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(current === 'light' ? 'dark' : 'light');
+  }
+  applyTheme(localStorage.getItem('gtf_theme') || 'dark');
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLGD8lTdt3VlfUF0y8uST-ROebbOIz6Vs",
+    authDomain: "guess-the-footballer-a648f.firebaseapp.com",
+    databaseURL: "https://guess-the-footballer-a648f-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "guess-the-footballer-a648f",
+    storageBucket: "guess-the-footballer-a648f.firebasestorage.app",
+    messagingSenderId: "720708703581",
+    appId: "1:720708703581:web:ccd817e7e55bd29c5344b4"
+  };
+
+  let db, myId = null;
+  let roomId = null, roomRef = null, oppId = null, room = null;
+  let currentMatchMode = 'guess';
+  let mySecret = "", mode = "Q";
+  let myQLeft = 10, myALeft = 10;
+  let searching = false, searchNo = 0;
+  let shownResult = "", oppLeftNotified = false;
+  let seenMsgKeys = new Set();
+  let typingTimer = null;
+
+  // Solo states
+  let careerPlayer = null, careerClueIdx = 0, careerCluesList = [], careerUnlockedReveal = false;
+  let ladderBase = null, ladderNext = null, ladderStreak = 0, ladderBest = Number(localStorage.getItem('pd_ladder_best') || 0);
+  let oddScore = 0, oddAnswerName = '', oddReason = '', oddLocked = false;
+  let gameToken = 0;
+
+  const $ = id => document.getElementById(id);
+
+  // ===== Put your real contact email here =====
+  const CONTACT_EMAIL = 'arhumplus@gmail.com';
+  document.querySelectorAll('.contact-link').forEach(a => { a.textContent = CONTACT_EMAIL; a.href = 'mailto:' + CONTACT_EMAIL; });
+  function toggleMenu(open) { $('drawer').classList.toggle('open', open); }
+
+  function showScreen(id, badge) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    if (badge) $('statusBadge').textContent = badge;
+  }
+
+  function openModeChoice() {
+    $('homeError').textContent = "";
+    showScreen('modeScreen', 'Modes');
+  }
+
+  function fail(err) {
+    console.error(err);
+    searching = false;
+    showScreen('homeScreen', 'Error');
+    $('findBtn').disabled = true;
+    $('retryBtn').style.display = 'block';
+    $('homeError').textContent = "Connection problem: " + (err && err.message ? err.message : String(err));
+  }
+
+  function loadFirebaseSDKs() {
+    const v = '9.23.0';
+    return new Promise((resolve, reject) => {
+      loadScriptWithFallback([
+        `https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`,
+        `https://cdnjs.cloudflare.com/ajax/libs/firebase/${v}/firebase-app-compat.min.js`
+      ], (err) => {
+        if (err) return reject(new Error('Firebase App SDK failed'));
+        loadScriptWithFallback([
+          `https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`,
+          `https://cdnjs.cloudflare.com/ajax/libs/firebase/${v}/firebase-auth-compat.min.js`
+        ], (err2) => {
+          if (err2) return reject(new Error('Firebase Auth SDK failed'));
+          loadScriptWithFallback([
+            `https://www.gstatic.com/firebasejs/${v}/firebase-database-compat.js`,
+            `https://cdnjs.cloudflare.com/ajax/libs/firebase/${v}/firebase-database-compat.min.js`
+          ], (err3) => {
+            if (err3) return reject(new Error('Firebase DB SDK failed'));
+            resolve();
+          });
+        });
+      });
+    });
+  }
+
+  async function init() {
+    $('retryBtn').style.display = 'none';
+    $('homeError').textContent = '';
+    $('statusBadge').textContent = 'Loading...';
+    try {
+      if (typeof firebase === 'undefined') await loadFirebaseSDKs();
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      $('statusBadge').textContent = 'Auth...';
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const cred = await Promise.race([
+        firebase.auth().signInAnonymously(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Auth timeout")), 9000))
+      ]);
+      myId = cred.user.uid;
+      $('findBtn').disabled = false;
+      $('statusBadge').textContent = 'Ready';
+    } catch (err) {
+      fail(err);
+    }
+  }
+
+  function waitingPath(m) { return `waiting_${m}`; }
+
+  function releaseSlot(m = currentMatchMode) {
+    if (!db || !myId) return;
+    const ref = db.ref(waitingPath(m));
+    ref.onDisconnect().cancel();
+    ref.transaction(cur => (cur && cur.uid === myId ? null : cur)).catch(() => {});
+  }
+
+  function setTyping(isTyping) {
+    if (!db || !roomId || !myId) return;
+    db.ref(`rooms/${roomId}/typing/${myId}`).set(isTyping ? true : null).catch(() => {});
+  }
+
+  function bindTypingInput(inputId) {
+    const el = $(inputId);
+    if (!el || el.dataset.typingBound) return;
+    el.dataset.typingBound = '1';
+    el.addEventListener('input', () => {
+      setTyping(true);
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setTyping(false), 1200);
+    });
+  }
+
+  function leaveRoom(id = roomId) {
+    setTyping(false);
+    if (roomRef) { roomRef.off(); roomRef = null; }
+    if (db && myId) db.ref(`invites/${myId}`).off();
+    if (id && db && myId) {
+      const pRef = db.ref(`rooms/${id}/players/${myId}`);
+      pRef.onDisconnect().cancel();
+      db.ref(`rooms/${id}/left/${myId}`).set(true).catch(() => {});
+      pRef.remove().catch(() => {});
+      db.ref(`rooms/${id}/messages`).push().set({ sender: myId, type: 'system', text: 'A player left the pitch.' }).catch(() => {});
+    }
+    roomId = null; oppId = null; room = null;
+    mySecret = ""; mode = "Q"; myQLeft = 10; myALeft = 10;
+    shownResult = ""; oppLeftNotified = false;
+    seenMsgKeys.clear();
+  }
+
+  function cancelMatch() {
+    searchNo++; searching = false;
+    releaseSlot(currentMatchMode); leaveRoom();
+    showScreen('homeScreen', 'Ready');
+  }
+
+  function leaveToHome() { leaveRoom(); showScreen('homeScreen', 'Ready'); }
+
+  // ===== Bad word filter & ban =====
+  const BAN_DAYS = 7; // change the ban length here
+  // Repeated letters ("fuuuck") still match. Add your own words to this list.
+  const BAD_WORDS = [
+    'fuck(s|er|ers|ing|in|ed|off)?', 'f[*]+(ck|k)(er|ing)?', 'fck(er|ing)?', 'fuk(er|ing)?', 'motherfuck(er|ers|ing)?', 'mf',
+    'nigg(a|as|er|ers|ah)', 'faggot(s)?', 'retard(ed|s)?',
+    'shit(s|ty)?', 'bullshit', 'bitch(es)?', 'bastard(s)?', 'asshole(s)?', 'dick(head)?', 'pussy', 'cunt(s)?', 'whore(s)?', 'slut(s)?',
+    'madarchod', 'maderchod', 'motherchod', 'behenchod', 'bhenchod', 'chutiya', 'bokachoda', 'bokachuda', 'chudi', 'chudmarani', 'chodna',
+    'khanki(r)?', 'magir', 'magi', 'shuorer', 'shawya', 'bainchod', 'banchod', 'gandu'
+  ];
+  // every letter may be repeated, but never dropped (so "Niger" is not a match)
+  const BAD_RE = new RegExp('^(' + BAD_WORDS.map(w => w.replace(/\[\*\]\+|[a-z]/g, m => m.length > 1 ? m : m + '+')).join('|') + ')$');
+  const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '!': 'i' };
+  function hasBadWord(text) {
+    const tokens = String(text).toLowerCase()
+      .replace(/[\u200b-\u200d\ufeff]/g, '')
+      .replace(/!+(?![a-z])/g, ' ')
+      .replace(/[013457@$!]/g, c => LEET[c])
+      .split(/[^a-z*]+/).filter(Boolean);
+    // also catch "f u c k" and "f.u.c.k"
+    let run = '';
+    const joined = [];
+    tokens.concat('  ').forEach(t => {
+      if (t.length === 1) run += t;
+      else { if (run.length > 2) joined.push(run); run = ''; }
+    });
+    return tokens.concat(joined).some(t => BAD_RE.test(t) || BAD_RE.test(t.replace(/^\*+|\*+$/g, '')));
+  }
+  const cleanText = t => hasBadWord(t) ? '*** (hidden: rude language)' : t;
+
+  function banUntil() {
+    try { return Number(localStorage.getItem('pd_ban_until') || 0); } catch (e) { return 0; }
+  }
+  function isBanned() { return Date.now() < banUntil(); }
+  function banMessage() {
+    return `You are banned from 1v1 modes for rude language until ${new Date(banUntil()).toLocaleString()}. Solo modes still work. Mistake? Email ${CONTACT_EMAIL}`;
+  }
+  // returns true if the text was rude and the player is now banned
+  function blockIfRude(text) {
+    if (!hasBadWord(text)) return false;
+    try { localStorage.setItem('pd_ban_until', String(Date.now() + BAN_DAYS * 86400000)); } catch (e) {}
+    if (db && myId) db.ref(`bans/${myId}`).set({ at: Date.now(), room: roomId || null }).catch(() => {});
+    document.querySelectorAll('#chatInput, #debateInput, #guessInput, #secretInput').forEach(i => i.value = '');
+    leaveRoom();
+    showScreen('homeScreen', 'Banned');
+    $('homeError').textContent = banMessage();
+    return true;
+  }
+
+  async function findOpponent(matchMode) {
+    if (isBanned()) { showScreen('homeScreen', 'Banned'); $('homeError').textContent = banMessage(); return; }
+    if (searching || !myId) return;
+    leaveRoom();
+    currentMatchMode = matchMode; searching = true;
+    const attempt = ++searchNo;
+    $('matchSub').textContent = 'Searching live queue...';
+    showScreen('matchScreen', 'Queue');
+
+    try {
+      const inviteRef = db.ref(`invites/${myId}`);
+      const waitingRef = db.ref(waitingPath(matchMode));
+      await inviteRef.remove();
+      if (attempt !== searchNo) return;
+
+      let partner = null;
+      const res = await waitingRef.transaction(cur => {
+        partner = null;
+        if (cur && cur.uid !== myId) { partner = cur.uid; return null; }
+        return { uid: myId };
+      }, undefined, false);
+      if (!res.committed) throw new Error("Matchmaking failed");
+
+      if (partner) {
+        if (attempt !== searchNo) return;
+        const id = db.ref('rooms').push().key;
+        const initialRoom = matchMode === 'debate'
+          ? { mode: 'debate', status: 'debating', players: { [myId]: true, [partner]: true } }
+          : {
+              mode: 'guess', status: 'setup', qLimit: 10, aLimit: 10,
+              players: { [myId]: true, [partner]: true },
+              counts: { [myId]: { q: 0, a: 0 }, [partner]: { q: 0, a: 0 } }
+            };
+        await db.ref(`rooms/${id}`).set(initialRoom);
+        await db.ref(`invites/${partner}`).set({ roomId: id, from: myId, mode: matchMode });
+        if (attempt !== searchNo) return leaveRoom(id);
+        oppId = partner; enterRoom(id, matchMode); return;
+      }
+
+      if (attempt !== searchNo) return releaseSlot(matchMode);
+      waitingRef.onDisconnect().remove();
+      inviteRef.on('value', snap => {
+        const inv = snap.val();
+        if (!inv || attempt !== searchNo) return;
+        inviteRef.off(); inviteRef.remove(); waitingRef.onDisconnect().cancel();
+        oppId = inv.from; enterRoom(inv.roomId, inv.mode || matchMode);
+      }, fail);
+    } catch (err) { fail(err); }
+  }
+
+  function enterRoom(id, matchMode) {
+    searching = false; roomId = id; currentMatchMode = matchMode;
+    seenMsgKeys.clear(); shownResult = ""; oppLeftNotified = false;
+    toggleGuessDrawer(false);
+
+    db.ref(`rooms/${id}/players/${myId}`).set(true).catch(() => {});
+    db.ref(`rooms/${id}/players/${myId}`).onDisconnect().remove();
+    db.ref(`rooms/${id}/left/${myId}`).onDisconnect().set(true);
+
+    if (matchMode === 'debate') {
+      $('debateMessages').innerHTML = '';
+      $('debateDraft').classList.remove('active');
+      $('debateLeaveBanner').classList.remove('active');
+      bindTypingInput('debateInput');
+      showScreen('debateScreen', 'Live');
+    } else {
+      $('secretInput').value = ''; $('lockBtn').disabled = false; $('setupStatus').textContent = '';
+      $('messages').innerHTML = ''; $('guessDraft').classList.remove('active');
+      $('guessLeaveBanner').classList.remove('active'); $('confirmBox').classList.remove('active');
+      $('extBox').classList.remove('active'); bindTypingInput('chatInput'); setMode('Q');
+      showScreen('setupScreen', 'Lock');
+    }
+
+    roomRef = db.ref(`rooms/${id}`);
+    roomRef.on('value', snap => {
+      const data = snap.val();
+      if (!data) return;
+      room = data;
+      const otherUid = Object.keys(room.players || {}).find(u => u !== myId) || oppId;
+      const typing = room.typing || {};
+      const oppTyping = Object.keys(typing).some(uid => uid !== myId && typing[uid]);
+      const players = room.players || {};
+      const leftMap = room.left || {};
+      const oppLeft = (otherUid && leftMap[otherUid]) || (otherUid && room.status !== 'ended' && players[myId] && !players[otherUid]);
+
+      if (room.mode === 'debate') {
+        $('debateDraft').classList.toggle('active', oppTyping && !oppLeft);
+        if (oppLeft && !oppLeftNotified) { oppLeftNotified = true; $('debateLeaveBanner').classList.add('active'); $('statusBadge').textContent = 'Left'; }
+        renderDebateMessages(room.messages || {});
+        return;
+      }
+      if (room.status === 'setup') {
+        if (oppLeft) { $('setupStatus').textContent = 'Opponent left before kickoff.'; $('lockBtn').disabled = true; }
+        else if (room.secretsReady && room.secretsReady[myId]) { $('lockBtn').disabled = true; $('setupStatus').textContent = 'Locked in. Waiting for opponent...'; }
+        return;
+      }
+      if (room.status === 'playing') {
+        if (!$('chatScreen').classList.contains('active')) showScreen('chatScreen', 'In Play');
+        $('mySecretDisplay').textContent = mySecret || '-';
+        $('guessDraft').classList.toggle('active', oppTyping && !oppLeft);
+        if (oppLeft && !oppLeftNotified) { oppLeftNotified = true; $('guessLeaveBanner').classList.add('active'); $('statusBadge').textContent = 'Left'; }
+        renderGuessState(room, otherUid);
+        return;
+      }
+      if (room.status === 'ended' && room.result && !shownResult) {
+        shownResult = room.result.winnerUid || 'ended';
+        showResultScreen(room.result, otherUid);
+      }
+    }, fail);
+  }
+
+  async function submitSecret() {
+    const val = $('secretInput').value.trim();
+    if (!val || !roomId || !myId) return;
+    if (blockIfRude(val)) return;
+    mySecret = val; $('lockBtn').disabled = true; $('setupStatus').textContent = 'Sealing player...';
+    try {
+      await db.ref(`secrets/${roomId}/${myId}`).set(val);
+      await db.ref(`rooms/${roomId}/secretsReady/${myId}`).set(true);
+      const snap = await db.ref(`rooms/${roomId}`).once('value');
+      const cur = snap.val() || {};
+      const players = Object.keys(cur.players || {});
+      const ready = Object.keys(cur.secretsReady || {});
+      if (players.length >= 2 && players.every(p => ready.includes(p))) {
+        await db.ref(`rooms/${roomId}`).update({ status: 'playing', qLimit: 10, aLimit: 10 });
+      }
+    } catch (err) { $('lockBtn').disabled = false; fail(err); }
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    $('modeQ').classList.toggle('active', mode === 'Q');
+    $('modeA').classList.toggle('active', mode === 'A');
+    $('chatInput').placeholder = mode === 'Q' ? 'Ask a tactical clue...' : 'Give a clear answer...';
+  }
+  function toggleGuessDrawer(open) { $('guessDrawer').classList.toggle('active', open); if (open) $('guessInput').focus(); }
+
+  function renderGuessState(r, otherUid) {
+    const qLimit = r.qLimit || 10, aLimit = r.aLimit || 10;
+    const counts = r.counts || {};
+    const myCounts = counts[myId] || { q: 0, a: 0 };
+    const oppCounts = (otherUid && counts[otherUid]) ? counts[otherUid] : { q: 0, a: 0 };
+    myQLeft = Math.max(0, qLimit - (myCounts.q || 0));
+    myALeft = Math.max(0, aLimit - (myCounts.a || 0));
+    const oppQLeft = Math.max(0, qLimit - (oppCounts.q || 0));
+    const oppALeft = Math.max(0, aLimit - (oppCounts.a || 0));
+    $('myQLeft').textContent = myQLeft; $('myALeft').textContent = myALeft;
+    $('oppQLeft').textContent = oppQLeft; $('oppALeft').textContent = oppALeft;
+    $('modeQ').textContent = `Question (${myQLeft})`; $('modeA').textContent = `Answer (${myALeft})`;
+
+    const bothQDone = myQLeft === 0 && oppQLeft === 0, bothADone = myALeft === 0 && oppALeft === 0;
+    const ext = r.ext || {}, extBox = $('extBox'), extButtons = $('extButtons');
+    extButtons.innerHTML = '';
+    if (bothQDone || bothADone) {
+      extBox.classList.add('active');
+      const labels = [];
+      if (bothQDone) {
+        labels.push('Questions');
+        const voted = !!(ext.q && ext.q[myId]);
+        const b = document.createElement('button'); b.className = voted ? 'btn-secondary' : 'btn-primary';
+        b.textContent = voted ? 'Waiting (+10 Q)' : '+10 Questions'; b.disabled = voted;
+        b.onclick = () => voteExtend('q', qLimit); extButtons.appendChild(b);
+      }
+      if (bothADone) {
+        labels.push('Answers');
+        const voted = !!(ext.a && ext.a[myId]);
+        const b = document.createElement('button'); b.className = voted ? 'btn-secondary' : 'btn-primary';
+        b.textContent = voted ? 'Waiting (+10 A)' : '+10 Answers'; b.disabled = voted;
+        b.onclick = () => voteExtend('a', aLimit); extButtons.appendChild(b);
+      }
+      $('extText').textContent = `Both players used all ${labels.join(' & ')}. Add +10 each?`;
+    } else extBox.classList.remove('active');
+
+    const msgs = r.messages || {}, box = $('messages');
+    let appended = false;
+    Object.entries(msgs).forEach(([key, m]) => {
+      if (seenMsgKeys.has(key)) return; seenMsgKeys.add(key); appended = true;
+      const div = document.createElement('div');
+      if (m.type === 'system') { div.className = 'entry system'; div.textContent = m.text; }
+      else {
+        const isMe = m.sender === myId;
+        div.className = `entry ${isMe ? 'me' : 'opp'}`;
+        div.innerHTML = `<span class="meta">${isMe ? 'You' : 'Opponent'} · ${m.tag || 'CALL'}</span>${escapeHtml(cleanText(m.text))}`;
+      }
+      box.appendChild(div);
+    });
+    if (appended) box.scrollTop = box.scrollHeight;
+
+    if (r.pendingGuess && r.pendingGuess.guesserUid !== myId && !r.pendingGuess.resolved) {
+      $('confirmText').textContent = `Opponent guessed "${cleanText(r.pendingGuess.guess)}". Confirm?`;
+      $('confirmBox').classList.add('active');
+    } else $('confirmBox').classList.remove('active');
+  }
+
+  async function voteExtend(kind, currentLimit) {
+    if (!roomId || !myId) return;
+    await db.ref(`rooms/${roomId}/ext/${kind}/${myId}`).set(true);
+    const snap = await db.ref(`rooms/${roomId}/ext/${kind}`).once('value');
+    const votes = Object.keys(snap.val() || {});
+    if (votes.length >= 2) {
+      const limitKey = kind === 'q' ? 'qLimit' : 'aLimit', newLimit = currentLimit + 10;
+      await db.ref(`rooms/${roomId}/${limitKey}`).set(newLimit);
+      await db.ref(`rooms/${roomId}/ext/${kind}`).remove();
+      await db.ref(`rooms/${roomId}/messages`).push().set({ sender: myId, type: 'system', text: `Extra Time! +10 ${kind === 'q' ? 'Questions' : 'Answers'} added for both (Total: ${newLimit} each).` });
+    }
+  }
+
+  async function sendMessage() {
+    const text = $('chatInput').value.trim();
+    if (!text || !roomId || !myId) return;
+    if (mode === 'Q' && myQLeft <= 0) return;
+    if (mode === 'A' && myALeft <= 0) return;
+    if (blockIfRude(text)) return;
+    $('chatInput').value = ''; setTyping(false);
+    const tag = mode === 'Q' ? 'Question' : 'Answer';
+    await db.ref(`rooms/${roomId}/messages`).push().set({ sender: myId, tag, text });
+    await db.ref(`rooms/${roomId}/counts/${myId}/${mode === 'Q' ? 'q' : 'a'}`).transaction(n => (n || 0) + 1);
+  }
+
+  async function submitGuess() {
+    const guess = $('guessInput').value.trim();
+    if (!guess || !roomId || !myId) return;
+    if (blockIfRude(guess)) return;
+    $('guessInput').value = ''; toggleGuessDrawer(false);
+    await db.ref(`rooms/${roomId}/messages`).push().set({ sender: myId, tag: 'Final Guess', text: guess });
+    await db.ref(`rooms/${roomId}/pendingGuess`).set({ id: Date.now().toString(), guesserUid: myId, guess, resolved: false });
+  }
+
+  async function respondToGuess(agreed) {
+    if (!roomId || !room || !room.pendingGuess) return;
+    const guesser = room.pendingGuess.guesserUid;
+    $('confirmBox').classList.remove('active');
+    if (agreed) {
+      await db.ref(`rooms/${roomId}/pendingGuess/resolved`).set(true);
+      await db.ref(`rooms/${roomId}/result`).set({ winnerUid: guesser, reason: `Confirmed guess: "${cleanText(room.pendingGuess.guess)}"` });
+      await db.ref(`rooms/${roomId}/status`).set('ended');
+    } else {
+      await db.ref(`rooms/${roomId}/pendingGuess`).set({ ...room.pendingGuess, resolved: true });
+      await db.ref(`rooms/${roomId}/messages`).push().set({ sender: myId, type: 'system', text: `Cleared! "${cleanText(room.pendingGuess.guess)}" was wrong.` });
+    }
+  }
+
+  // ===== Shared helpers =====
+  const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  // Remembers recently shown players so the same names don't keep coming back
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('pd_recent') || '[]'); } catch (e) {}
+  function remember(p) {
+    recent = recent.filter(n => n !== p.name); recent.push(p.name);
+    if (recent.length > 300) recent = recent.slice(-300);
+    try { localStorage.setItem('pd_recent', JSON.stringify(recent)); } catch (e) {}
+  }
+  function draw(pool, used = []) {
+    const free = pool.filter(p => !used.includes(p.name));
+    const seen = new Set(recent);
+    let fresh = free.filter(p => !seen.has(p.name));
+    if (!fresh.length) {
+      // small pool used up: take from the half seen longest ago
+      fresh = free.slice().sort((a, b) => recent.indexOf(a.name) - recent.indexOf(b.name)).slice(0, Math.ceil(free.length / 2));
+    }
+    const p = rand(fresh);
+    remember(p);
+    return p;
+  }
+  function el(tag, cls, html) {
+    const d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html !== undefined) d.innerHTML = html;
+    return d;
+  }
+  function button(label, cls, fn) { const b = el('button', cls, label); b.onclick = fn; return b; }
+  function openGame(title) {
+    gameToken++;
+    $('gameTitle').textContent = title; $('gameStatus').textContent = ''; $('gameBody').innerHTML = '';
+    showScreen('gameScreen', title);
+    return gameToken;
+  }
+  function exitGame() { gameToken++; showScreen('modeScreen', 'Modes'); }
+  function spin(node, labels, finalLabel, done) {
+    const token = gameToken; let i = 0;
+    (function tick() {
+      if (token !== gameToken) return;
+      if (i++ < 14) { node.textContent = rand(labels); setTimeout(tick, 45 + i * 6); }
+      else { node.textContent = finalLabel; done(); }
+    })();
+  }
+  function grade(avg) { return avg >= 87 ? 'World Class 🔥' : avg >= 84 ? 'Elite ⭐' : avg >= 81 ? 'Solid 👍' : 'Rebuild needed 😅'; }
+
+  // 5-a-side pitch: slot order GK, DEF, MID, LEFT FWD, RIGHT FWD
+  const SLOTS = [{ label: 'GK', group: 'GK' }, { label: 'DEF', group: 'DF' }, { label: 'MID', group: 'MF' }, { label: 'FWD', group: 'FW' }, { label: 'FWD', group: 'FW' }];
+  const effRating = (p, i) => p.group === SLOTS[i].group ? p.rating : p.rating - (p.group === 'GK' || SLOTS[i].group === 'GK' ? 30 : 5);
+  function pitch(team, showRatings, onSlot) {
+    const box = el('div', 'pitch');
+    [[3, 4], [2], [1], [0]].forEach(ids => {
+      const row = el('div', 'pitch-row');
+      ids.forEach(i => {
+        const p = team[i];
+        const s = el('button', 'spot' + (p ? ' filled' : onSlot ? ' open-pick' : ''),
+          `<b>${SLOTS[i].label}</b>${p ? escapeHtml(p.name) + (showRatings ? ` · ${effRating(p, i)}` : '') : 'Open'}`);
+        if (!p && onSlot) s.onclick = () => onSlot(i); else s.disabled = true;
+        row.appendChild(s);
+      });
+      box.appendChild(row);
+    });
+    return box;
+  }
+  function finishTeam(title, team, again) {
+    const body = $('gameBody'); body.innerHTML = '';
+    const avg = team.reduce((s, p, i) => s + effRating(p, i), 0) / 5;
+    const used = team.map(p => p.name), cpu = [];
+    SLOTS.forEach(s => { const p = draw(PLAYERS.filter(x => x.group === s.group && x.rating >= 80), used); used.push(p.name); cpu.push(p); });
+    const cpuAvg = cpu.reduce((s, p) => s + p.rating, 0) / 5;
+    const verdict = avg > cpuAvg ? 'You WIN 🏆' : avg < cpuAvg ? 'CPU wins 🤖' : 'Draw 🤝';
+    body.appendChild(el('div', 'reveal-box active', `${verdict}<br>You ${avg.toFixed(1)} vs CPU ${cpuAvg.toFixed(1)}<br>${grade(avg)}`));
+    body.appendChild(pitch(team, true));
+    body.appendChild(el('div', 'glass-card', `<div class="lbl">CPU Team</div><div style="font-size:.8rem;margin-top:6px">${cpu.map(p => escapeHtml(p.name) + ' ' + p.rating).join(' · ')}</div>`));
+    body.appendChild(button('Play Again', 'btn-primary', again));
+    body.appendChild(button('Copy My Team', 'btn-secondary', e => {
+      const text = `${title}: ${team.map(p => p.name).join(', ')} | ${avg.toFixed(1)}. Can you beat it?`;
+      const b = e.currentTarget;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => b.textContent = 'Copied ✓', () => b.textContent = text);
+      else b.textContent = text;
+    }));
+    body.scrollTop = 0;
+  }
+
+  // ===== Blind 5-a-Side =====
+  function startBlind5() {
+    openGame('Blind 5-a-Side');
+    const team = [null, null, null, null, null], used = [];
+    let skips = 2;
+    function round() {
+      if (team.every(Boolean)) return finishTeam('Blind 5-a-Side', team, startBlind5);
+      const open = SLOTS.filter((s, i) => !team[i]).map(s => s.group);
+      // Mostly players who fit an open slot, sometimes a curveball
+      const pool = Math.random() < 0.8 ? PLAYERS.filter(p => open.includes(p.group)) : PLAYERS.filter(p => p.group !== 'GK' || open.includes('GK'));
+      const strong = Math.random() < 0.55;
+      const tier = pool.filter(p => strong ? p.rating >= 83 : p.rating < 83);
+      const p = draw(tier.length ? tier : pool, used); used.push(p.name);
+      const body = $('gameBody'); body.innerHTML = '';
+      $('gameStatus').textContent = `· ${team.filter(Boolean).length + 1}/5 · Skips ${skips}`;
+      const card = el('div', 'ladder-card', '<div class="tag">Spinning…</div><div class="spin-name"></div><div class="sub">&nbsp;</div>');
+      body.appendChild(card);
+      const holder = el('div'); holder.appendChild(pitch(team, false)); body.appendChild(holder);
+      spin(card.querySelector('.spin-name'), PLAYERS.map(x => x.name), p.name, () => {
+        card.querySelector('.tag').textContent = 'Tap a slot (wrong position = penalty)';
+        card.querySelector('.sub').textContent = `${p.pos} · ${p.nation} · ${p.club}`;
+        holder.innerHTML = '';
+        holder.appendChild(pitch(team, false, i => { team[i] = p; round(); }));
+        if (skips > 0) card.appendChild(button(`Skip (${skips} left)`, 'btn-secondary', () => { skips--; round(); }));
+      });
+    }
+    round();
+  }
+
+  // ===== Spin the Wheel Draft =====
+  function startSpinDraft() {
+    openGame('Spin Draft');
+    const team = [null, null, null, null, null], usedClubs = [];
+    let respins = 1;
+    function round(i) {
+      if (i >= 5) return finishTeam('Spin Draft', team, startSpinDraft);
+      const taken = team.filter(Boolean).map(p => p.name);
+      const options = c => PLAYERS.filter(p => p.club === c && p.group === SLOTS[i].group && !taken.includes(p.name));
+      const clubs = [...new Set(PLAYERS.map(p => p.club))].filter(c => options(c).length >= (SLOTS[i].group === 'GK' ? 1 : 2) && !usedClubs.includes(c));
+      const club = rand(clubs); usedClubs.push(club);
+      const body = $('gameBody'); body.innerHTML = '';
+      $('gameStatus').textContent = `· Pick ${i + 1}/5 (${SLOTS[i].label}) · Respin ${respins}`;
+      const card = el('div', 'ladder-card', '<div class="tag">Spinning club…</div><div class="spin-name"></div>');
+      body.appendChild(card);
+      const list = el('div', 'draft-slots'); body.appendChild(list);
+      body.appendChild(pitch(team, false));
+      spin(card.querySelector('.spin-name'), clubs, club, () => {
+        card.querySelector('.tag').textContent = `Pick your ${SLOTS[i].label}`;
+        options(club).forEach(p => list.appendChild(button(`${escapeHtml(p.name)} · ${p.pos}`, 'list-btn', () => { team[i] = p; remember(p); round(i + 1); })));
+        if (respins > 0) list.appendChild(button('Respin 🔁', 'btn-secondary', () => { respins--; round(i); }));
+      });
+    }
+    round(0);
+  }
+
+  // ===== $15 Budget Team =====
+  function startBudget() {
+    openGame('$15 Budget');
+    const tiers = [[5, 88, 99], [4, 85, 87], [3, 82, 84], [2, 79, 81], [1, 0, 78]];
+    const body = $('gameBody'), picked = new Map(), used = [];
+    const info = el('div', 'reveal-box active');
+    const done = button('Lock Team', 'btn-primary', () => {
+      const all = [...picked.keys()];
+      const team = [all.find(p => p.group === 'GK')];
+      const rest = all.filter(p => p.group !== 'GK');
+      // place each outfield player in his best slot
+      [1, 2, 3, 4].forEach(i => {
+        let k = rest.findIndex(p => p.group === SLOTS[i].group);
+        team[i] = k >= 0 ? rest.splice(k, 1)[0] : null;
+      });
+      [1, 2, 3, 4].forEach(i => { if (!team[i]) team[i] = rest.shift(); });
+      finishTeam('$15 Budget', team, startBudget);
+    });
+    function update() {
+      const spent = [...picked.values()].reduce((a, b) => a + b, 0);
+      const hasGK = [...picked.keys()].some(p => p.group === 'GK');
+      info.textContent = `Spent $${spent}/15 · ${picked.size}/5 players · GK ${hasGK ? '✓' : 'needed'}`;
+      done.disabled = !(picked.size === 5 && hasGK && spent <= 15);
+    }
+    body.appendChild(info);
+    tiers.forEach(([price, lo, hi]) => {
+      body.appendChild(el('div', 'price', `$${price}`));
+      const row = el('div', 'pick-grid');
+      ['GK', 'DF', 'MF', 'FW'].forEach(g => {
+        let pool = PLAYERS.filter(p => p.group === g && p.rating >= lo && p.rating <= hi);
+        if (!pool.length) pool = PLAYERS.filter(p => p.group === g && p.rating >= lo - 2 && p.rating <= hi);
+        const p = draw(pool, used); used.push(p.name);
+        const b = button(`${escapeHtml(p.name)}<small>${p.pos}</small>`, 'pick', () => {
+          if (picked.has(p)) picked.delete(p);
+          else {
+            if (picked.size >= 5) return;
+            if (p.group === 'GK' && [...picked.keys()].some(x => x.group === 'GK')) return;
+            picked.set(p, price);
+          }
+          b.classList.toggle('sel', picked.has(p)); update();
+        });
+        row.appendChild(b);
+      });
+      body.appendChild(row);
+    });
+    body.appendChild(done); update();
+  }
+
+  // ===== Blind Ranking =====
+  function startRanking() {
+    openGame('Blind Ranking');
+    const ranks = [null, null, null, null, null], used = [];
+    const group = rand(['DF', 'MF', 'FW']);
+    const names = { DF: 'Defenders', MF: 'Midfielders', FW: 'Attackers' };
+    function round() {
+      const body = $('gameBody'); body.innerHTML = '';
+      const count = ranks.filter(Boolean).length;
+      $('gameStatus').textContent = `· ${names[group]} · ${count}/5`;
+      let current = null;
+      if (count < 5) {
+        current = draw(PLAYERS.filter(p => p.group === group && p.rating >= 80), used); used.push(current.name);
+        body.appendChild(el('div', 'ladder-card', `<div class="tag">Where do you rank him?</div><h3>${escapeHtml(current.name)}</h3><div class="sub">${current.pos} · ${escapeHtml(current.club)}</div>`));
+      } else {
+        const ideal = ranks.slice().sort((a, b) => b.rating - a.rating);
+        const score = ranks.filter((p, i) => p.rating === ideal[i].rating).length;
+        body.appendChild(el('div', 'reveal-box active', `You matched ${score}/5 with game ratings<br>Game order: ${ideal.map(p => escapeHtml(p.name) + ' ' + p.rating).join(' › ')}`));
+      }
+      const list = el('div', 'draft-slots');
+      ranks.forEach((p, i) => {
+        const b = button(`#${i + 1} — ${p ? escapeHtml(p.name) : 'tap to place'}`, 'list-btn', () => { ranks[i] = current; round(); });
+        b.disabled = !!p || !current;
+        list.appendChild(b);
+      });
+      body.appendChild(list);
+      if (count >= 5) body.appendChild(button('Play Again', 'btn-primary', startRanking));
+    }
+    round();
+  }
+
+  // ===== Start, Bench, Sell =====
+  function startSBS() {
+    openGame('Start Bench Sell');
+    const used = [];
+    function round() {
+      const g = rand(['GK', 'DF', 'MF', 'FW']);
+      const trio = [];
+      const first = draw(PLAYERS.filter(p => p.group === g && p.rating >= 82), used); used.push(first.name); trio.push(first);
+      for (let i = 0; i < 2; i++) {
+        let pool = PLAYERS.filter(p => p.group === g && Math.abs(p.rating - first.rating) <= 3 && !used.includes(p.name));
+        if (!pool.length) pool = PLAYERS.filter(p => p.group === g && !used.includes(p.name));
+        const p = draw(pool, used); used.push(p.name); trio.push(p);
+      }
+      const labels = ['Start', 'Bench', 'Sell'], chosen = [null, null, null];
+      const body = $('gameBody'); body.innerHTML = '';
+      const result = el('div', 'reveal-box');
+      const next = button('Next Trio', 'btn-primary', () => { if (used.length > 60) used.length = 0; round(); });
+      trio.forEach((p, i) => {
+        const card = el('div', 'glass-card', `<strong>${escapeHtml(p.name)}</strong><div style="font-size:.76rem;color:var(--muted)">${p.pos} · ${escapeHtml(p.club)}</div>`);
+        const row = el('div', 'btn-row');
+        labels.forEach(l => {
+          const b = button(l, 'pick', () => {
+            chosen.forEach((v, k) => { if (v === l) chosen[k] = null; });
+            chosen[i] = l;
+            body.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('sel', chosen[+x.dataset.i] === x.dataset.l));
+            if (chosen.every(Boolean)) {
+              result.innerHTML = trio.map((t, k) => `${chosen[k]}: ${escapeHtml(t.name)} (${t.rating})`).join('<br>');
+              result.classList.add('active');
+            }
+          });
+          b.dataset.i = i; b.dataset.l = l; row.appendChild(b);
+        });
+        card.appendChild(row); body.appendChild(card);
+      });
+      body.appendChild(result); body.appendChild(next);
+    }
+    round();
+  }
+
+  // ===== Career Path Relay =====
+  const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function startCareerRelay() {
+    careerPlayer = draw(PLAYERS.filter(p => p.rating >= 80 && p.clubs.length >= 2));
+    careerCluesList = [
+      { label: "Clue 1 · Earlier Club", val: careerPlayer.clubs[0] },
+      { label: "Clue 2 · Nationality", val: careerPlayer.nation },
+      { label: "Clue 3 · Position", val: careerPlayer.pos },
+      { label: "Clue 4 · Current League", val: careerPlayer.league },
+      { label: "Clue 5 · Career Path", val: careerPlayer.clubs.join(' → ') }
+    ];
+    careerClueIdx = 0; careerUnlockedReveal = false;
+    $('careerFeedback').textContent = ''; $('careerGuessInput').value = '';
+    $('careerRevealBox').classList.remove('active'); $('careerRevealBtn').style.display = 'none';
+    renderCareerClues();
+    showScreen('careerScreen', 'Relay');
+  }
+  function renderCareerClues() {
+    const box = $('careerClues'); box.innerHTML = '';
+    for (let i = 0; i <= careerClueIdx; i++) {
+      const c = careerCluesList[i];
+      box.appendChild(el('div', 'clue-card', `<div class="lbl">${c.label}</div><div class="val">${escapeHtml(c.val)}</div>`));
+    }
+    $('careerClueCount').textContent = `${careerClueIdx + 1}/${careerCluesList.length}`;
+    $('nextClueBtn').disabled = careerClueIdx >= careerCluesList.length - 1;
+  }
+  function revealNextCareerClue() {
+    if (careerClueIdx < careerCluesList.length - 1) { careerClueIdx++; renderCareerClues(); }
+  }
+  function unlockCareerReveal() { careerUnlockedReveal = true; $('careerRevealBtn').style.display = 'inline-block'; }
+  function revealCareerAnswer() {
+    if (!careerUnlockedReveal || !careerPlayer) return;
+    $('careerRevealBox').textContent = `Answer: ${careerPlayer.name}`;
+    $('careerRevealBox').classList.add('active');
+  }
+  function giveUpCareerRelay() {
+    unlockCareerReveal();
+    $('careerFeedback').textContent = 'Round given up. Tap "Reveal Answer" if you want to see who it was.';
+  }
+  function submitCareerGuess() {
+    const val = plain($('careerGuessInput').value);
+    if (!val || !careerPlayer) return;
+    $('careerGuessInput').value = '';
+    const target = plain(careerPlayer.name);
+    const surname = target.split(' ').slice(1).join(' ');
+    if (val === target || val === surname || val === target.split(' ').slice(-1)[0]) {
+      $('careerRevealBox').textContent = `🎉 ${careerPlayer.name}! Solved in ${careerClueIdx + 1} clue(s). Tap "New Player".`;
+      $('careerRevealBox').classList.add('active');
+      $('careerFeedback').textContent = '';
+      return;
+    }
+    if (careerClueIdx < careerCluesList.length - 1) {
+      careerClueIdx++; renderCareerClues();
+      $('careerFeedback').textContent = `Not quite — unlocked ${careerCluesList[careerClueIdx].label}.`;
+    } else {
+      unlockCareerReveal();
+      $('careerFeedback').textContent = 'All clues used! Tap "Reveal Answer" or try New Player.';
+    }
+  }
+
+  // ===== Transfer Fee Ladder =====
+  const FEE_POOL = () => PLAYERS.filter(p => p.feeM > 0);
+  let ladderOver = false;
+  function startTransferLadder() {
+    ladderStreak = 0; ladderOver = false;
+    ladderBase = draw(FEE_POOL());
+    ladderNext = draw(FEE_POOL(), [ladderBase.name]);
+    $('ladderFeedback').textContent = ''; $('ladderRevealBox').classList.remove('active');
+    $('ladderMissActions').style.display = 'none';
+    renderLadder();
+    showScreen('ladderScreen', 'Ladder');
+  }
+  function renderLadder() {
+    $('ladderStreak').textContent = ladderStreak; $('ladderBest').textContent = ladderBest;
+    $('ladderBaseName').textContent = ladderBase.name;
+    $('ladderBaseMeta').textContent = `${ladderBase.club} · ${ladderBase.pos}`;
+    $('ladderBaseFee').textContent = `€${ladderBase.feeM}M`;
+    $('ladderNextName').textContent = ladderNext.name;
+    $('ladderNextMeta').textContent = `${ladderNext.club} · ${ladderNext.pos}`;
+  }
+  function answerLadder(choice) {
+    if (ladderOver) return;
+    const diff = ladderNext.feeM - ladderBase.feeM;
+    if (diff === 0 || (choice === 'higher') === (diff > 0)) {
+      ladderStreak++;
+      if (ladderStreak > ladderBest) { ladderBest = ladderStreak; localStorage.setItem('pd_ladder_best', String(ladderBest)); }
+      $('ladderFeedback').textContent = `Spot on! ${ladderNext.name}: €${ladderNext.feeM}M · Streak: ${ladderStreak}`;
+      ladderBase = ladderNext; ladderNext = draw(FEE_POOL(), [ladderBase.name]);
+      renderLadder();
+    } else {
+      ladderOver = true;
+      $('ladderFeedback').textContent = `Streak ended at ${ladderStreak}.`;
+      $('ladderMissActions').style.display = 'flex';
+    }
+  }
+  function revealLadderAnswer() {
+    $('ladderRevealBox').textContent = `${ladderNext.name}: €${ladderNext.feeM}M (Anchor: €${ladderBase.feeM}M)`;
+    $('ladderRevealBox').classList.add('active');
+  }
+
+  // ===== Squad Odd-One-Out =====
+  let oddRound = 0;
+  function startOddOneOut() { oddScore = 0; nextOddRound(); showScreen('oddScreen', 'Odd One Out'); }
+  function nextOddRound() {
+    oddRound++; oddLocked = false;
+    $('oddFeedback').textContent = ''; $('oddRevealBox').classList.remove('active'); $('oddMissActions').style.display = 'none';
+    $('oddScore').textContent = oddScore;
+    const key = rand(['club', 'nation', 'league']);
+    const known = PLAYERS.filter(p => p.rating >= 80);
+    const counts = {};
+    known.forEach(p => counts[p[key]] = (counts[p[key]] || 0) + 1);
+    const value = rand(Object.keys(counts).filter(v => counts[v] >= 3));
+    const used = [], group = [];
+    for (let i = 0; i < 3; i++) { const p = draw(known.filter(x => x[key] === value), used); used.push(p.name); group.push(p); }
+    const odd = draw(known.filter(p => p[key] !== value), used);
+    oddAnswerName = odd.name;
+    oddReason = `${odd.name} — ${key}: ${odd[key]} (others: ${value}).`;
+    $('oddRule').textContent = key === 'club' ? '3 play for the same club. Tap the odd one!' : key === 'nation' ? '3 share a nationality. Tap the odd one!' : '3 play in the same league. Tap the odd one!';
+    const grid = $('oddGrid'); grid.innerHTML = '';
+    shuffle(group.concat(odd)).forEach(t => {
+      const btn = el('button', 'odd-tile', `<strong>${escapeHtml(t.name)}</strong><span>${escapeHtml(t.pos)}</span>`);
+      btn.onclick = () => pickOddTile(t === odd, btn);
+      grid.appendChild(btn);
+    });
+  }
+  function pickOddTile(isOdd, btn) {
+    if (oddLocked) return;
+    oddLocked = true;
+    if (isOdd) {
+      oddScore++; $('oddScore').textContent = oddScore;
+      btn.style.borderColor = 'var(--accent)';
+      $('oddFeedback').textContent = `Correct! ${oddReason}`;
+      const round = oddRound;
+      setTimeout(() => { if (round === oddRound) nextOddRound(); }, 1600);
+    } else {
+      btn.style.borderColor = 'var(--danger)';
+      $('oddFeedback').textContent = 'Not that one!';
+      $('oddMissActions').style.display = 'flex';
+    }
+  }
+  function revealOddAnswer() {
+    $('oddRevealBox').textContent = `Odd one out: ${oddReason}`;
+    $('oddRevealBox').classList.add('active');
+  }
+
+  function renderDebateMessages(msgs) {
+    const box = $('debateMessages'); let appended = false;
+    Object.entries(msgs).forEach(([key, m]) => {
+      if (seenMsgKeys.has(key)) return; seenMsgKeys.add(key); appended = true;
+      const div = document.createElement('div');
+      if (m.type === 'system') { div.className = 'entry system'; div.textContent = m.text; }
+      else {
+        const isMe = m.sender === myId;
+        div.className = `entry ${isMe ? 'me' : 'opp'}`;
+        div.innerHTML = `<span class="meta">${isMe ? 'You' : 'Rival'}</span>${escapeHtml(cleanText(m.text))}`;
+      }
+      box.appendChild(div);
+    });
+    if (appended) box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendDebateMessage() {
+    const text = $('debateInput').value.trim();
+    if (!text || !roomId || !myId) return;
+    if (blockIfRude(text)) return;
+    $('debateInput').value = ''; setTyping(false);
+    await db.ref(`rooms/${roomId}/messages`).push().set({ sender: myId, text });
+  }
+
+  async function showResultScreen(result, otherUid, explicitOppSecret) {
+    const won = result.winnerUid === myId || (myId === null && result.winnerUid === 'me');
+    $('resultIcon').textContent = won ? '🏆' : '⚽';
+    $('resultTitle').textContent = won ? 'Victory' : 'Full Time';
+    $('resultTitle').className = won ? 'won-text' : 'lost-text';
+    $('resultDesc').textContent = result.reason || '';
+    $('revealMe').textContent = mySecret || '-';
+
+    let oppSecret = explicitOppSecret || '-';
+    if (!explicitOppSecret && roomId && otherUid) {
+      const snap = await db.ref(`secrets/${roomId}/${otherUid}`).once('value').catch(() => null);
+      if (snap && snap.val()) oppSecret = cleanText(snap.val());
+    }
+    $('revealOpp').textContent = oppSecret;
+    showScreen('resultScreen', 'Full Time');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
+</body>
+</html>
